@@ -1,0 +1,971 @@
+<title>모아쓰기 - 무한으로 즐기는 한글 단어 맞히기 퍼즐</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="꼬들을 좋아한다면 이것도 해 보세요. 하루 한 문제가 아쉬웠다면 무한 연습으로, 더 어렵게 하고 싶다면 보드 4개까지 동시에. 매일 새 문제와 결과 공유도 있어요.">
+<meta property="og:title" content="모아쓰기 - 꼬들처럼, 하지만 무한으로">
+<meta property="og:description" content="하루 한 문제가 아쉬웠다면 무한 연습으로, 더 어렵게 하고 싶다면 보드 4개까지 동시에. 매일 새 문제와 결과 공유도 있어요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: 원고지 칸 타일 보드 위, 두벌식 자판 아래에 붙는 한 화면 게임. 모달은 도움말·기록·공유 */
+:root {
+  --bg: #edf0f4;
+  --paper: #f8f9fb;
+  --ink: #1b2433;
+  --muted: #5f6b7d;
+  --line: #c9d0db;
+  --grid: #d65a3a;
+  --key: #d9dee6;
+  --hit: #1f8a6e;
+  --near: #d39a17;
+  --miss: #7b8495;
+  --on-state: #ffffff;
+  --scrim: rgba(17, 21, 28, 0.55);
+  --font-display: "Black Han Sans", "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --paper: #181e28; --ink: #e6eaf1; --muted: #98a2b3; --line: #2e3746;
+    --grid: #e0714f; --key: #2a3241; --hit: #2a9d7f; --near: #c9921a; --miss: #4a5262; --on-state: #ffffff;
+    --scrim: rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --paper: #181e28; --ink: #e6eaf1; --muted: #98a2b3; --line: #2e3746;
+  --grid: #e0714f; --key: #2a3241; --hit: #2a9d7f; --near: #c9921a; --miss: #4a5262; --on-state: #ffffff;
+  --scrim: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  display: flex; flex-direction: column; min-height: 100%;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap { max-width: 980px; width: 100%; margin: 0 auto; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 14px 8px; }
+.brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; letter-spacing: 0.02em; line-height: 1; white-space: nowrap; }
+h1 span { color: var(--grid); }
+.tag { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hbtns { display: flex; gap: 6px; flex-shrink: 0; }
+.ghost {
+  font: 500 0.85rem var(--font-body); color: var(--ink); background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 10px; cursor: pointer;
+}
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-bottom: 8px; }
+.bar .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--paper); }
+.seg button {
+  font: 500 0.88rem var(--font-body); color: var(--muted); background: none; border: 0;
+  padding: 7px 11px; cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.seg.mode button[aria-pressed="true"] { background: var(--grid); color: #fff; }
+.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--muted); cursor: pointer; user-select: none; }
+.toggle input { accent-color: var(--hit); width: 16px; height: 16px; }
+.btn { font: 700 0.9rem var(--font-body); background: var(--grid); color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+.btn.alt { background: var(--ink); color: var(--paper); }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--grid); outline-offset: 2px; }
+
+.status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: 0.8rem; color: var(--muted); padding-bottom: 6px; font-variant-numeric: tabular-nums; }
+.status b { color: var(--ink); }
+
+main { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding-block: 6px 12px; }
+.boards { display: grid; gap: 14px 18px; justify-content: center; }
+.boards.n1 { --tile: max(24px, min(56px, calc((100vw - 40px) / 6.7), calc((100vh - 360px) / (var(--rows) + 1)))); }
+.boards.n2 { grid-template-columns: repeat(2, auto); --tile: max(20px, min(46px, calc((100vw - 60px) / 13.8), calc((100vh - 360px) / (var(--rows) + 1)))); }
+.boards.n3 { grid-template-columns: repeat(3, auto); gap: 14px 10px; --tile: max(14px, min(42px, calc((100vw - 80px) / 20.6), calc((100vh - 360px) / (var(--rows) + 1)))); }
+.boards.n4 { grid-template-columns: repeat(2, auto); --tile: max(16px, min(36px, calc((100vw - 60px) / 13.8), calc((100vh - 380px) / (var(--rows) * 2 + 2)))); }
+@media (min-width: 1100px) and (max-height: 900px) {
+  .boards.n4 { grid-template-columns: repeat(4, auto); --tile: max(18px, min(38px, calc((100vh - 360px) / (var(--rows) + 1)))); }
+}
+.board { display: grid; gap: calc(var(--tile) * 0.09); padding: calc(var(--tile) * 0.16); border-radius: 6px; background: var(--paper); border: 1px solid var(--line); }
+.board.solved { border-color: var(--hit); }
+.board.failed { border-color: var(--grid); }
+.blabel { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 0.72rem; color: var(--muted); padding: 0 2px 2px; }
+.blabel .ans { font-weight: 700; color: var(--ink); letter-spacing: 0.12em; }
+.board.solved .blabel .ans { color: var(--hit); }
+.board.failed .blabel .ans { color: var(--grid); }
+.row { display: grid; grid-template-columns: repeat(6, var(--tile)); gap: calc(var(--tile) * 0.09); }
+.row.shake { animation: shake 0.38s; }
+.tile {
+  width: var(--tile); height: var(--tile); display: grid; place-items: center;
+  font: 700 calc(var(--tile) * 0.52) var(--font-body); line-height: 1;
+  border: 1px solid color-mix(in srgb, var(--grid) 45%, transparent);
+  background: var(--paper); color: var(--ink); border-radius: 2px;
+}
+.tile.filled { border-color: var(--grid); }
+.tile.dim { opacity: 0.35; border-style: dashed; }
+.tile.g { background: var(--hit); border-color: var(--hit); color: var(--on-state); }
+.tile.y { background: var(--near); border-color: var(--near); color: var(--on-state); }
+.tile.b { background: var(--miss); border-color: var(--miss); color: var(--on-state); }
+.tile.flip { animation: flip 0.45s ease both; }
+.board.solved.pop { animation: pop 0.5s ease 0.45s; }
+@keyframes flip { 0% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+@keyframes pop { 0%,100% { transform: scale(1); } 40% { transform: scale(1.03); } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-5px); } 40%,80% { transform: translateX(5px); } }
+
+.result { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-block: 4px 6px; text-align: center; }
+.result strong { font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; }
+.result .ans { font-size: 0.92rem; }
+.result .ans b { letter-spacing: 0.08em; }
+.dl { font-size: 0.75rem; color: var(--grid); text-decoration: underline; text-underline-offset: 2px; margin-left: 2px; }
+.result .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.result .next { font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.kb { position: sticky; bottom: 0; background: var(--bg); width: 100%; max-width: 560px; margin: 0 auto; display: grid; gap: 6px; padding-block: 8px calc(10px + env(safe-area-inset-bottom, 0px)); }
+.krow { display: flex; gap: 5px; justify-content: center; }
+.key { position: relative; flex: 1 1 0; min-width: 0; max-width: 50px; height: 50px; border: 0; border-radius: 6px; background: var(--key); color: var(--ink); font: 700 1.05rem var(--font-body); cursor: pointer; overflow: hidden; padding: 0; }
+.key.wide { flex: 1.6 1 0; max-width: 78px; font-size: 0.78rem; }
+.key .lab { position: relative; z-index: 1; }
+.key.lit .lab { color: var(--on-state); text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
+.kmap { position: absolute; inset: 0; display: grid; }
+.kmap.m2 { grid-template-columns: 1fr 1fr; }
+.kmap.m3 { grid-template-columns: 1fr 1fr 1fr; }
+.kmap.m4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.kmap i { display: block; }
+.kmap i.g { background: var(--hit); } .kmap i.y { background: var(--near); } .kmap i.b { background: var(--miss); }
+.key:active { filter: brightness(0.92); }
+
+.toast { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 9px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 500; pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 40; max-width: calc(100vw - 32px); text-align: center; }
+.toast.show { opacity: 1; }
+
+.modal { position: fixed; inset: 0; z-index: 30; background: var(--scrim); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.sheet { background: var(--paper); color: var(--ink); border-radius: 12px; width: 100%; max-width: 460px; max-height: 100%; overflow: auto; padding: 20px 20px 18px; position: relative; border: 1px solid var(--line); }
+.sheet h2 { margin: 0 0 12px; font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; }
+.sheet h3 { margin: 16px 0 8px; font-size: 0.85rem; color: var(--muted); font-weight: 700; letter-spacing: 0.04em; }
+.sheet p { margin: 8px 0; line-height: 1.65; font-size: 0.92rem; }
+.sheet .x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; background: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; border-radius: 8px; }
+.ex { --tile: 34px; margin: 10px 0 4px; }
+.ex + p { margin-top: 2px; font-size: 0.85rem; color: var(--muted); }
+.nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; margin-bottom: 4px; }
+.nums b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.nums span { font-size: 0.72rem; color: var(--muted); }
+.dist { display: grid; gap: 4px; }
+.dist .dr { display: grid; grid-template-columns: 2.2em 1fr; align-items: center; gap: 6px; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.dist .bar2 { background: var(--miss); color: var(--on-state); border-radius: 3px; padding: 2px 6px; text-align: right; min-width: 1.8em; font-weight: 700; font-size: 0.75rem; }
+.dist .dr.last .bar2 { background: var(--hit); }
+.dist .dr.fail .bar2 { background: var(--grid); }
+.sheet textarea { width: 100%; min-height: 160px; font: 0.9rem/1.5 var(--font-body); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; resize: vertical; }
+.small { font-size: 0.8rem; color: var(--muted); }
+@media (max-width: 520px) { .tag { display: none; } h1 { font-size: 1.5rem; } }
+@media (prefers-reduced-motion: reduce) { .tile.flip, .row.shake, .board.solved.pop { animation: none; } .toast { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand"><h1>모아<span>쓰기</span></h1><span class="tag">자모를 모아 맞히는 한글 단어 퍼즐</span></div>
+    <div class="hbtns">
+      <button type="button" class="ghost" id="helpBtn">도움말</button>
+      <button type="button" class="ghost" id="statsBtn">기록</button>
+    </div>
+  </header>
+  <div class="bar">
+    <div class="grp">
+      <div class="seg mode" role="group" aria-label="모드">
+        <button type="button" id="mDaily" data-mode="daily">오늘의 문제</button>
+        <button type="button" id="mInf" data-mode="inf">무한 연습</button>
+      </div>
+      <div class="seg" role="group" aria-label="보드 수">
+        <button type="button" id="n1" data-n="1">1개</button>
+        <button type="button" id="n2" data-n="2">2개</button>
+        <button type="button" id="n3" data-n="3">3개</button>
+        <button type="button" id="n4" data-n="4">4개</button>
+      </div>
+    </div>
+    <div class="grp">
+      <label class="toggle"><input type="checkbox" id="strict"> 사전 단어만</label>
+      <label class="toggle" id="hardWrap"><input type="checkbox" id="hard"> 어려운 단어 포함</label>
+      <button type="button" class="btn" id="newgame">새 게임</button>
+    </div>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="result" id="result" hidden></div>
+</div>
+<main><div class="boards" id="boards"></div></main>
+<div class="kb" id="kb"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="mHelp" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="hTitle">
+    <button type="button" class="x" data-close aria-label="닫기">×</button>
+    <h2 id="hTitle">이렇게 해요</h2>
+    <p>자모 6칸으로 된 한글 단어를 맞혀요. 받침, 쌍자음, 겹모음은 모두 기본 자모로 나눠서 세요.</p>
+    <p class="small">ㄲ → ㄱㄱ · ㅐ → ㅏㅣ · ㅔ → ㅓㅣ · ㅘ → ㅗㅏ · ㅙ → ㅗㅏㅣ · ㅢ → ㅡㅣ<br>예) 한글 = ㅎㅏㄴㄱㅡㄹ, 대학 = ㄷㅏㅣㅎㅏㄱ</p>
+    <h3>칸 색깔</h3>
+    <div class="ex"><div class="row"><div class="tile g">ㅎ</div><div class="tile">ㅏ</div><div class="tile">ㄴ</div><div class="tile">ㄱ</div><div class="tile">ㅡ</div><div class="tile">ㄹ</div></div></div>
+    <p>ㅎ은 단어에 있고 자리도 맞아요.</p>
+    <div class="ex"><div class="row"><div class="tile">ㅅ</div><div class="tile">ㅏ</div><div class="tile y">ㄹ</div><div class="tile">ㅏ</div><div class="tile">ㅁ</div><div class="tile">ㅣ</div></div></div>
+    <p>ㄹ은 단어에 있지만 다른 자리에 있어요.</p>
+    <div class="ex"><div class="row"><div class="tile">ㄱ</div><div class="tile">ㅗ</div><div class="tile">ㅇ</div><div class="tile b">ㅂ</div><div class="tile">ㅜ</div><div class="tile">ㄱ</div></div></div>
+    <p>ㅂ은 단어에 없어요.</p>
+    <h3>보드 여러 개</h3>
+    <p>보드를 2~4개 고르면 한 번 친 추측이 모든 보드에 동시에 들어가요. 기회는 1개 6번, 2개 8번, 3개 10번, 4개 12번이에요. 자판 색은 보드마다 칸을 나눠 보여 줘요.</p>
+    <h3>모드</h3>
+    <p><b>오늘의 문제</b>는 모두에게 같은 단어가 나오고 자정(한국 시간)에 바뀌어요. 다 풀면 결과를 공유해서 친구와 겨뤄 보세요. <b>무한 연습</b>은 원할 때마다 새 단어가 나와요.</p>
+    <p class="small">컴퓨터 자판은 한/영 상관없이 두벌식 자리로 입력돼요. Shift+ㄱ은 ㄱㄱ, ㅐ 자리는 ㅏㅣ로 들어가요.</p>
+    <p class="small">"사전 단어만"을 끄면 한글로 조합되기만 하면 어떤 추측이든 받아요. 사전 단어 목록 일부는 <a href="https://github.com/spellcheck-ko/hunspell-dict-ko" target="_blank" rel="noopener">hunspell-dict-ko</a>(GPL-3.0, 국립국어원 사전 데이터 포함)에서 가져왔어요. 뜻풀이 링크는 국립국어원 표준국어대사전으로 연결돼요.</p>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="btn" data-close>시작하기</button></div>
+  </div>
+</div>
+
+<div class="modal" id="mStats" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+    <button type="button" class="x" data-close aria-label="닫기">×</button>
+    <h2 id="sTitle">기록</h2>
+    <div id="statsBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="mShare" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <button type="button" class="x" data-close aria-label="닫기">×</button>
+    <h2 id="shTitle">결과 공유</h2>
+    <p class="small">자동 복사가 막혀 있어요. 아래 내용을 길게 눌러 복사해서 붙여넣어 주세요.</p>
+    <textarea id="shareText" readonly></textarea>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+// 배포 후 공개 주소를 넣으면 공유 문구 끝에 링크가 붙어요.
+const SITE_URL = 'https://minggong222.github.io/moasseugi/';
+// 오늘의 문제 #1이 되는 날(한국 시간).
+const LAUNCH_DATE = '2026-11-28';
+// 이 파일이 페이지 옆에 있으면 추측 허용 단어로 읽어 들여요(예: 우리말샘에서 뽑은 단어 목록).
+const DICT_FILE = 'dict.txt';
+
+// ---------- 한글 자모 처리 ----------
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+const JONG = ['', 'ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const SPLIT = { 'ㄲ':'ㄱㄱ','ㄸ':'ㄷㄷ','ㅃ':'ㅂㅂ','ㅆ':'ㅅㅅ','ㅉ':'ㅈㅈ',
+  'ㅐ':'ㅏㅣ','ㅔ':'ㅓㅣ','ㅒ':'ㅑㅣ','ㅖ':'ㅕㅣ','ㅘ':'ㅗㅏ','ㅙ':'ㅗㅏㅣ','ㅚ':'ㅗㅣ','ㅝ':'ㅜㅓ','ㅞ':'ㅜㅓㅣ','ㅟ':'ㅜㅣ','ㅢ':'ㅡㅣ',
+  'ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ' };
+const CONS = new Set('ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ');
+const VOW = new Set('ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ');
+const DBL = { 'ㄱㄱ':'ㄲ','ㄷㄷ':'ㄸ','ㅂㅂ':'ㅃ','ㅅㅅ':'ㅆ','ㅈㅈ':'ㅉ' };
+const VPAIR = { 'ㅏㅣ':'ㅐ','ㅓㅣ':'ㅔ','ㅑㅣ':'ㅒ','ㅕㅣ':'ㅖ','ㅗㅏ':'ㅘ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ' };
+const VTRI = { 'ㅗㅏㅣ':'ㅙ','ㅜㅓㅣ':'ㅞ' };
+const FPAIR = { 'ㄱㄱ':'ㄲ','ㅅㅅ':'ㅆ','ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ' };
+
+function decompose(word) {
+  const out = [];
+  for (const ch of word) {
+    const c = ch.charCodeAt(0) - 0xAC00;
+    if (c < 0 || c > 11171) return null;
+    const cho = Math.floor(c / 588), jung = Math.floor((c % 588) / 28), jong = c % 28;
+    out.push(...(SPLIT[CHO[cho]] || CHO[cho]), ...(SPLIT[JUNG[jung]] || JUNG[jung]));
+    if (jong) out.push(...(SPLIT[JONG[jong]] || JONG[jong]));
+  }
+  return out;
+}
+function syl(c, v, f) { return String.fromCharCode(0xAC00 + (CHO.indexOf(c) * 21 + JUNG.indexOf(v)) * 28 + JONG.indexOf(f)); }
+function compose(j) {
+  const n = j.length;
+  function rec(i) {
+    if (i === n) return '';
+    if (!CONS.has(j[i])) return null;
+    const inits = [[j[i], 1]];
+    if (DBL[j[i] + (j[i + 1] || '')]) inits.push([DBL[j[i] + j[i + 1]], 2]);
+    for (const [c, cl] of inits) {
+      const k = i + cl;
+      if (k >= n || !VOW.has(j[k])) continue;
+      const vs = [[j[k], 1]];
+      if (VPAIR[j[k] + (j[k + 1] || '')]) vs.push([VPAIR[j[k] + j[k + 1]], 2]);
+      const tri = j[k] + (j[k + 1] || '') + (j[k + 2] || '');
+      if (VTRI[tri]) vs.push([VTRI[tri], 3]);
+      for (const [v, vl] of vs) {
+        const m = k + vl;
+        const fs = [['', 0]];
+        if (m < n && CONS.has(j[m])) fs.push([j[m], 1]);
+        if (FPAIR[(j[m] || '') + (j[m + 1] || '')]) fs.push([FPAIR[j[m] + j[m + 1]], 2]);
+        for (const [f, fl] of fs) {
+          const rest = rec(m + fl);
+          if (rest !== null) return syl(c, v, f) + rest;
+        }
+      }
+    }
+    return null;
+  }
+  return rec(0);
+}
+
+// ---------- 단어 목록: '##' 앞은 쉬운 단어(정답 기본), 뒤는 어려운 단어 ----------
+const RAW = `
+가난 가능 가격 가방 가족 가슴 가을 각도 간식 간판 간호 갈비 감각 감기 감독 감동 감사 감자 감정 갑옷 강남 강당 강도 강물 강변 강산 강아지 강의 강철
+개구리 개나리 개념 개미 개발 개성 객실 거리 거미 거북 거울 거짓 거품 걱정 건강 건물 건축 걸음 검사 검정 겨울 결과 결론 결석 결심 결정 결혼 경기 경력
+경찰 경험 계곡 계단 계란 계절 고구마 고급 고독 고등어 고릴라 고무 고민 고백 고생 고양이 고향 곡식 곤충 골목 골프 공간 공기 공룡 공부 공원 공장 공주
+공책 공포 공항 과일 과자 과학 관객 관광 관심 광고 광장 교실 교육 구경 구름 구멍 구슬 국가 국물 국민 국밥 국수 군대 군인 굴뚝 궁전 권투 귀신 귀족
+규칙 균형 그늘 그림 그물 극장 근육 글씨 금고 금붕어 금속 기간 기념 기러기 기름 기린 기분 기억 기적 기차 기침 기타 길목 김밥 김치 깃발 꽃병 꽃잎 꿀벌
+나그네 나라 나무 나비 나침반 낙엽 낙지 난로 난방 날개 날씨 날짜 남극 남녀 남매 남산 남편 낮잠 내일 냄비 냉면 냉장고 너구리 넥타이 노력 노을 녹색
+녹차 논문 놀이 농구 농담 농부 농장 눈물 눈빛 눈사람 뉴스 늑대 다람쥐 다리미 단독 단어 단풍 달걀 달력 달빛 담요 담장 당근 당번 대답 대문 대학 덩굴
+도깨비 도둑 도마 도서관 도시락 도토리 독감 독서 돈가스 돌담 동굴 동네 동물 동생 동전 동창 동화 돼지 두부 두더지 등대 등불 등산 딸기 땅콩 떡국
+라디오 라면 로봇 리본 마당 마술 마스크 마을 마음 막대 만두 만화 말씀 맛집 망원경 매미 머리 먹물 먼지 멍게 메뉴 메뚜기 면도 명절 명함 모기 모래 모자
+목도리 목걸이 목소리 목욕 목장 목표 몸살 무릎 무늬 무지개 문법 문장 문제 물감 물개 물건 물결 물고기 미나리 미래 미소 미역 민속 밀가루
+바구니 바나나 바늘 바다 바람 바위 박물관 박사 박수 반달 반지 발명 발톱 밤길 방망이 방문 방법 방석 방송 배꼽 배추 백곰 백조 버섯 번개 번역 벌금
+벌레 범인 벚꽃 벽돌 변명 별빛 병원 보물 보석 보자기 복도 복숭아 본능 볼펜 봉사 봉투 부엌 부채 북극 분명 분수 불꽃 불만 불빛 비누 비둘기 비밀
+비빔밥 빗물 빙판 빨래 빵집 뿌리 사과 사냥 사람 사랑 사막 사슴 사진 산책 산타 살림 삼촌 상자 상장 상추 상품 새벽 색깔 색종이 생선 생일 서랍 석유
+선물 선생 선풍기 설탕 성격 성공 세상 소금 소나기 소나무 소리 소설 손님 손발 손톱 송편 수박 수염 수영 수학 숙제 순간 숟가락 술잔 숲길 스포츠 습관
+시간 시골 시장 식당 식물 신발 신호 실력 심장 쌀밥 씨앗 아기 아버지 아침 악기 악어 안개 안경 알람 압력 앵무새 야구 약국 약속 양말 양념 양파 어른
+어머니 언덕 얼굴 얼음 엄마 업무 여름 역사 연극 연필 열쇠 열정 염소 염색 영웅 영화 오리 오미자 오징어 옥상 온돌 온천 올빼미 옷장 왕관 왕자 외국 요리
+용기 우산 우정 우체국 운동 운명 원숭이 월급 위험 유리 은행 음료 음식 음악 응원 의사 이불 이야기 인간 인형 인생 일기 일본 입술 잉크 자동차 자전거
+잔돈 잠옷 장갑 장난 장미 장터 저녁 전철 전화 절벽 점심 정답 정원 젖병 조개 종이 종점 주머니 주말 주사 중국 증상 지갑 지구 지도 지우개 지하철 직업
+진동 진주 질문 짐승 짜장면 참새 참외 창문 책상 천둥 철학 청소 청춘 초록 축구 축복 출발 충돌 치약 친구 침대 칼국수 칼날 커튼 커피 컴퓨터 코끼리
+콩국수 탈출 태양 털실 토끼 토마토 통장 특별 파도 팔찌 팥빙수 편지 평범 포도 표정 풍선 필름 하늘 하마 학교 학생 한강 한글 한복 할인 함성 항공 해변
+햇빛 행복 향기 허리 현관 혈액 형광 호랑이 호박 호수 혼란 홍차 홍합 화분 화살 화장 환경 활동 회사 훈련 휴가 흔적 흙길 흥분 힘줄
+감귤 갯벌 건빵 검색 결승 경쟁 고속 공연 관절 광물 근본 금발 긴장 낙원 남색 냉방 녹음 논밭 농약 단골 담백 당장 덕분 동맹 동반 등장 만점 말썽 맹물
+명령 목적 몽땅 문화 물속 밀림 반칙 발목 발전 방향 백색 번쩍 법원 벌판 병풍 봉급 북쪽 분식 불안 빈칸 빗길 산골 산불 상식 상상 생각 선택 섬광 성벽
+손목 손짓 송곳 숙박 순서 승리 신랑 신용 실험 쌍둥이 안전 압박 양심 엉망 연습 열심 영향 옥수수 온몸 완성 왕복 용감 운전 원망 월말 육군 음성 응급
+인정 일상 임금 입장 장단 적군 전설 점검 정말 정성 족발 종목 중심 즉석 진실 집중 착각 찹쌀 창밖 천장 첫눈 청년 촛불 총알 축제 칭찬 탐정 탑승 털옷
+통역 특징 팝콘 평생 폭발 폭설 품질 한숨 합창 항복 햇살 헌법 혁명 협력 형님 홀짝 활력 횡단 흑백 힘껏
+가로등 가마솥 각본 간장 갈색 감옥 강산 강약 객관 건전 견본 경로 경품 곰탕 공통 관람 광선 구간 국경 군밤 굴착 권력 극복 근면 글자 금빛 급식 긍정
+낙하산 난관 남향 납득 냉정 논란 농촌 단속 단점 달인 답장 당첨 대본 덤벨 도장 독립 돌산 동맥 동양 등급 만족 망신 맞춤 면적 명품 목발 묵념 문턱
+물품 민망 반납 반찬 발견 발표 방학 방황 백발 번호 벌집 변경 병실 보름 본점 봉지 부작용 분량 불길 비결 산림 상관 상처 생활 석탄 선발 선율 설명
+성인 소문 속담 손잡이 솔직 송별 수첩 숨결 신념 신청 실망 심판 악몽 안심 알밤 암벽 약점 양복 억양 엄격 연결 열매 염원 영상 옥탑 온갖 완벽 용돈
+운반 울림 원본 유명 은빛 음반 의견 인물 일정 입학 작품 장점 전망 절약 정직 젓갈 종합 중앙 지붕 진심 질서 착륙 창업 책임 천국 철길 청결 총명 출근
+충격 친절 칠판 침묵 탁구 탐험 탕약 통증 특급 판단 편식 폭풍 필수 한약 함정 항상 행진 현장 혈관 협상 호흡 혼자 환상 활짝 흥정 희망
+각국 각색 각성 각종 각막 간격 간단 간섭 간절 간첩 간편 갈증 갈망 감격 감금 감상 감염 감탄 감별 갑판 강력 강렬 강박 강연 강풍 강적 강원 건설 건국
+건반 걸작 검문 검증 검찰 검술 결국 결함 결합 결말 결빙 겸손 경멸 경상 경영 경작 경적 경향 곡선 곡물 곤란 곤봉 골반 골절 공격 공급 공덕 공동 공식
+공업 공정 공헌 공군 공감 공법 공산 공습 관리 관사 광대 광부 광주 광야 광어 국력 국립 국방 국산 국적 국악 국문 국법 국장 국정 군복 군악 군중 군함
+굴곡 굴욕 궁극 궁궐 궁금 궁합 권리 권유 극단 극심 극찬 근성 근심 근접 근방 금년 금식 금연 금액 금융 금상 금성 금전 급등 급속 급증 급행 긴급 길몽
+낙담 낙방 낙심 낙천 난간 난민 난폭 남북 남성 남용 남쪽 납골 낭독 낭만 낭설 냉담 냉동 냉각 녹말 녹용 논술 논쟁 논평 농민 농산 농업 농악 단결 단군
+단면 단백 단번 단순 단식 단역 단열 단정 단절 단합 달성 달변 담당 담력 담판 답변 답안 당국 당당 당면 당분 당선 당연 당일 덕담 덕망 덕택 독백 독선
+독신 독약 독일 독점 독특 독학 돌발 돌변 돌연 동력 동문 동상 동산 동작 동정 동족 동참 득점 득실 등록 등잔 막간 막판 막상 만년 만능 만발 만삭 만약
+만일 만행 말단 망각 망명 맹렬 맹독 맹목 면담 면목 면역 면접 면학 멸망 멸종 명단 명문 명목 명백 명분 명상 명성 명언 명중 명칭 목격 목록 목탁 몰락
+몰입 몽상 몽골 문명 문맥 문학 문단 문신 물론 물질 물량 민족 민간 민심 민첩 밀접 밀착 밀감 박력 박멸 박탈 반복 반성 반응 반장 반면 반항 반란 반발
+발랄 발상 발생 발언 발음 발령 발각 방범 방심 방안 방울 방독 백만 백합 백성 백신 백인 백작 번성 번식 번영 번잡 번복 벌목 벌칙 범람 범용 범벅 법률
+법적 법정 법칙 벽장 벽면 변덕 변동 변론 변신 변장 변함 별명 별장 병력 병상 복귀 복면 복병 복습 복잡 복장 복종 복합 본격 본론 본명 본색 본성 본심
+본업 본질 봉변 북방 북한 북상 분담 분단 분란 분말 분석 분실 분열 분쟁 분필 분할 불량 불면 불법 불신 불평 불행 불편 빈곤 빈약 빈민 빈번 빈손 빈집
+빈방 빙벽 빙산 삭발 산맥 산성 산업 산삼 산적 산정 살균 살벌 삼각 삼국 삼천 상담 상당 상반 상벌 상습 상승 상실 상업 상인 상징 상층 색감 색상 색칠
+생명 생산 생색 생전 생존 석양 석방 석탑 석굴 선박 선반 선언 선전 선정 선착 설득 설립 설움 설정 섬멸 성능 성당 성립 성실 성악 성장 성적 성질 성품
+성숙 성탄 속력 속박 속설 속성 손등 손금 손실 송금 송신 숙면 숙명 숙성 숙식 숙적 순결 순번 순산 순진 순찰 술병 술집 술상 숨통 습격 습득 습성 승객
+승낙 승진 승률 승산 승합 식견 식단 식량 식욕 식칼 식탁 식혜 신경 신록 신망 신앙 신인 신입 신중 신혼 실감 실명 실물 실상 실속 실습 실업 실정 실종
+실천 실컷 심각 심문 심술 심신 심정 심층 심혈 악당 악역 악용 악착 안면 안목 안방 안색 안정 안락 알곡 알몸 암석 암흑 암산 암컷 압축 약간 약물 약혼
+약탈 약품 양반 양식 양상 양털 억압 억측 언급 언론 엄금 엄벌 엄숙 업적 업종 역할 역량 역설 역습 역전 역적 역학 역행 연금 연락 연맹 연못 연민 연발
+연봉 연설 연속 연장 연출 열등 열람 열병 열성 열중 염증 엽전 영감 영공 영국 영롱 영양 영역 영장 영혼 온상 온순 온정 완두 완비 완수 완료 왕비 왕조
+왕래 욕망 욕실 욕심 욕설 용건 용품 용암 용량 용맹 용역 운석 운송 운율 운행 울창 울음 울적 웅장 웅변 원래 원소 원조 원리 원두 원서 원시 원수 원가
+월세 위반 위성 위생 위안 위장 위축 위탁 위력 위급 위법 위인 위층 위협 육상 육식 육성 윤택 은근 은밀 은혜 음력 응답 응용 응징 의논 의문 의심 의욕
+의존 의학 의상 의술 의식 의약 의향 인격 인공 인맥 인상 인색 인연 인적 인종 인출 인턴 인품 일격 일당 일반 일생 일출 일등 일몰 일식 일층 임명 임상
+임신 임종 입금 입단 입력 입맛 입문 입산 입상 작곡 작년 작문 작별 작심 작업 작용 작전 잔병 잔액 잔업 잔혹 잠복 잠적 잠실 잠입 잡념 잡곡 잡담 잡음
+장군 장남 장독 장면 장벽 장식 장엄 장학 적극 적당 적막 적발 적성 적용 적응 적합 전국 전격 전력 전문 전반 전송 전술 전신 전염 전쟁 전진 전통 전학
+절망 절반 절정 절친 점령 점술 접근 접속 접착 접촉 정면 정문 정밀 정상 정식 정열 정숙 정신 정책 족속 존경 존엄 존중 존칭 졸업 졸음 졸작 종결 종군
+종말 종착 죽염 죽음 죽창 준법 줄곧 중간 중력 중립 중독 중점 중학 즉답 즉각 즉흥 증명 증언 증발 증진 직각 직감 직선 직전 직접 직장 직진 직책 진단
+진술 진압 진열 진정 진출 진학 진흙 질병 질색 질책 질풍 집단 집념 집안 집착 집합 착실 착용 찬반 찬성 찬송 찬양 참견 참석 참전 창작 창살 창립 책망
+책장 천막 천벌 천문 천연 천적 철벽 철분 철판 첨단 청산 청색 청혼 총장 총탄 축산 축적 출석 출신 출입 출장 출판 출혈 충분 충성 충전 충족 측면 측정
+측량 친밀 친척 친정 친근 칠석 침략 침몰 침범 침식 침착 칭송 탄생 탄식 탄압 탄력 탄산 탈락 탈선 탐색 탐욕 탕진 통곡 통신 통일 통찰 통합 통행 특성
+특정 특산 판결 판정 판촉 팔목 편견 편안 편법 편찬 평균 평등 평면 평온 평판 평화 폭력 폭식 폭염 폭탄 폭행 품격 품목 품성 품절 풍경 풍년 풍랑 풍속
+풍습 풍작 풍족 필경 필승 필연 필적 학급 학년 학력 학문 학습 학업 학점 학술 한국 한밤 한정 한탄 한편 할증 함박 합격 합동 합법 합산 합성 항목 항의
+핵심 행동 행렬 행운 향상 헌신 헌혈 혁신 현금 현명 현상 현실 혈압 혈통 협박 협정 협동 협약 형벌 형상 형식 형편 혼돈 혼합 혼잡 혼인 홍삼 홍콩 환자
+환기 환대 환호 활기 활보 활자 활주 활개 황소 황제 황사 회색 회장 회식 회의 회복 회상 회전 회담 회계 흉악 흉상 흉년 흑인 흑막 흑심 흡입 흡족 흥행
+희생 희극 희열 희박 희한
+가마니 가로수 가오리 거머리 고사리 노가리 메아리 바가지 사다리 소쿠리 수세미 아가미 오소리 비디오 오디오 피아노 카메라 소시지 두루미 무더기
+테니스 코코아 메모지 스카프 드라마 코미디 모서리 도자기 사투리 무리수 기차표 노다지 다시마 고모부 이모부 시누이 가자미 아지트
+과목 과정 과격 과녁 과연 과장 과속 과식 과실 과열 과잉 과감 화단 화면 화산 화석 화창 화폭 화합 화물 화목 화법 좌석 좌절 좌측 와인 와중 쇠약
+괴물 괴짜 괴력 괴담 외출 외식 외침 외면 외상 뇌물 최근 최선 최악 최신 최종 최상 퇴근 퇴장 퇴직 퇴학 죄송 죄책 죄인 귀국 귀중 뒤편 뒤축 취업 취향
+취침 취직 취약 취득 휘장 생화 국화 변화 성화 신화 정화 불화 산화 강화 실화 진화 녹화 명화 국회 연회 협회 학회 총회 범위 순위 단위 방위 직위 품위
+학위 동의 정의 합의 협의 명의 사원 기원 지원 초원 소원 자원 차원 고원 수원 기관 주관 사관 대왕
+꽃게 똥개 씨름 짜증 썰매 밀물 빨대 똥배 깡패 쪽지 뽀뽀
+웃음 믿음 밥상 밥솥 눈길 콧물 콧등 발등 발길 산길 들길 물길 숲속 산속 밭일 논길 강둑 둑길 돌탑 돌집 굴밥 콩밥 곰국 냉국 옷감 장롱 문살
+## 각인 각질 각축 각박 각별 각층 각설 각목 각혈 간곡 간담 간략 간병 간신 간암 간염 간접 간증 간척 간청 간택 간행 간혹 간결 간밤 갈근 감량 감명 감면
+감방 감복 감성 감식 감안 감액 감응 감전 감축 감촉 감행 감흥 감찰 감점 갑갑 갑론 강건 강국 강단 강령 강론 강북 강습 강압 강인 강점 강정 강탈 강행
+강진 강촌 강림 강등 강판 객석 객담 갱신 갱년 건실 건립 건망 건장 건달 건성 건식 건평 걸인 걸식 검객 검산 검안 검약 검역 검열 검진 검출 검침 겁탈
+격감 격돌 격동 격렬 격변 격분 격식 격앙 격언 격전 격정 격증 격찬 격침 격납 견문 견실 견인 견적 견학 견습 견장 견갑 결격 결단 결렬 결막 결박 결백
+결별 결산 결선 결성 결속 결손 결식 결실 결의 결장 결전 결집 결착 결탁 결핍 결핵 결행 겸업 겸용 겸직 겸상 경감 경건 경계 경락 경련 경례 경륜 경박
+경범 경복 경선 경솔 경악 경연 경음 경장 경전 경정 경종 경중 경축 경탄 경합 경혈 경청 경신 경협 경칩 경색 곡률 곡면 곡목 곡절 곡창 곤궁 곤욕 곤장
+골격 골동 골몰 골방 골병 골탕 골인 골문 골육 공갈 공공 공납 공단 공략 공력 공론 공명 공문 공물 공박 공방 공범 공복 공상 공석 공설 공손 공신 공약
+공언 공영 공용 공인 공작 공적 공전 공존 공중 공직 공천 공청 공탁 공평 공학 공화 광고 광채 광기 교감 교단 교량 교만 교문 교본 교복 교섭 교습 교양
+교역 교인 교장 교전 교정 교착 교통 교편 교학 교향 교훈 구간 구걸 구급 구독 구명 구문 구박 구별 구분 구상 구색 구석 구성 구속 구식 구실 구역 구인
+구입 구장 구전 구절 구정 구직 구청 구축 구출 구충 구현 구형 구혼 국군 국난 국면 국번 국선 국익 국책 국학 국한 군단 군락 군령 군림 군민 군번 군법
+군살 군용 군졸 군청 군항 굴복 굴절 굴삭 궁색 궁술 궁정 궁중 궁핍 권세 극락 극렬 극명 극빈 극성 극약 극적 극점 극진 극한 극형 근간 근검 근근 근력
+근면 근속 근신 근실 근엄 근절 근정 근친 금강 금단 금물 금박 금방 금번 금색 금석 금잔 금족 금품 금형 금혼 금슬 급감 급격 급락 급랭 급변 급성 급습
+급진 급훈 기겁 기공 기민 기반 기발 기밀 기법 기본 기상 기색 기생 기선 기성 기숙 기술 기습 기승 기업 기온 기용 기운 기인 기입 기장 기점 기정 기존
+기증 기질 기척 기탁 기품 기필 기함 기합 기항 기행 기형 기혼 기근 기독 기량 기력 기록 길섶 길일 길흉 김장 낙농 낙상 낙석 낙선 낙승 낙인 낙장 낙찰
+낙향 난감 난공 난국 난동 난립 난맥 난발 난색 난생 난잡 난장 난적 난점 난청 난항 날림 날인 남단 남동 남문 남발 남방 남장 남침 남향 남한 납부 납입
+납품 낭랑 낭송 내각 내공 내국 내란 내력 내륙 내막 내면 내복 내분 내빈 내색 내성 내습 내실 내심 내역 내연 내용 내장 내적 내전 내정 내진 내통 내한
+내항 냉랭 냉철 냉혈 냉혹 녹각 녹물 논객 논공 논단 논박 논법 논의 논점 논증 논둑 농경 농군 농림 농막 농법 농작 농축 농협 능력 능률 능선 능숙 능욕
+능동 능란 능청 단계 단련 단막 단명 단발 단상 단색 단선 단신 단안 단음 단일 단장 단적 단짝 단청 단축 단층 단칸 단행 단검 단견 단곡 달님 달달 달필
+담대 담론 담벽 담석 담임 담합 답답 답례 답신 당락 당론 당쟁 당적 당정 당직 당찬 대각 대감 대강 대결 대공 대군 대금 대담 대등 대립 대면 대명 대목
+대번 대범 대법 대변 대별 대북 대상 대성 대속 대신 대안 대양 대업 대열 대용 대응 대장 대적 대전 대접 대중 대책 대첩 대청 대출 대충 대칭 대한 대합
+대항 대행 대형 대낮 덕성 덕행 도검 도공 도굴 도금 도난 도덕 도량 도령 도막 도망 도면 도박 도발 도벽 도복 도산 도살 도색 도선 도심 도약 도열 도입
+도전 도정 도중 도착 도청 도출 도탄 도통 도합 도형 독거 독경 독방 독법 독본 독설 독실 독종 독창 독촉 독침 돈독 돌격 돌길 돌입 돌진 돌출 돌풍 동갑
+동감 동결 동경 동공 동급 동남 동등 동란 동량 동면 동명 동방 동북 동색 동선 동성 동심 동업 동일 동장 동절 동점 동질 동풍 동학 동행 동향 동형 두각
+두건 두둑 두둔 두목 두발 두상 두절 두통 두툼 둔갑 둔감 둔탁 둔화 득남 득녀 등급 등단 등반 등본 등선 등식 등심 등용 등정 등판 등한 마감 마력 마련
+마름 마멸 마법 마약 마작 마장 마중 마찰 마침 막강 막막 막말 막론 막심 막역 막연 막중 만감 만국 만담 만면 만민 만반 만방 만복 만석 만성 만신 만연
+만용 만장 만찬 만평 만학 만혼 말랑 말년 말문 말벌 말복 말살 말석 말일 망국 망령 망막 망망 망상 망언 망울 망측 매각 매국 매력 매립 매몰 매번 매복
+매상 매설 매실 매일 매장 매점 매정 매진 매출 매혹 매달 매듭 맥락 맥박 맹방 맹신 맹점 맹종 맹탕 면류 면면 면밀 면박 면식 면장 면전 면직 면책 면봉
+멸균 명곡 명당 명동 명랑 명맥 명명 명물 명복 명산 명석 명승 명실 명심 명암 명약 명인 명일 명작 명장 명찰 명창 목각 목공 목동 목련 목민 목석 목선
+목성 목숨 목전 목청 목탄 목판 몰골 몰살 몽롱 묘목 묘안 묘연 묘책 묘법 묘령 묘석 무감 무궁 무급 무념 무능 무단 무덤 무력 무명 무법 무병 무산 무상
+무색 무선 무성 무술 무식 무신 무심 무안 무언 무역 무용 무인 무장 무적 무전 무정 무직 무진 무참 무책 무탈 무한 무형 무협 묵념 묵독 묵묵 묵살 묵상
+묵인 묵직 묵향 문간 문객 문건 문답 문물 문밖 문방 문병 문상 문약 문양 문인 문전 문짝 문책 문항 문헌 문득 물갈 물렁 물망 물살 물상 물색 물심 물약
+물욕 물음 물정 물증 물집 물총 물통 미각 미간 미곡 미국 미군 미남 미담 미덕 미련 미망 미명 미물 미백 미분 미색 미생 미성 미술 미식 미신 미약 미연
+미온 미용 미음 미인 미장 미적 미정 미진 미천 미풍 미학 미행 미혼 미흡 미달 민담 민박 민방 민법 민생 민중 민폐 밀담 밀봉 밀약 밀실 밀폐 밀항 밀집
+박격 박명 박봉 박빙 박색 박식 박약 박정 박진 박학 반감 반격 반경 반공 반군 반동 반등 반목 반문 반박 반백 반상 반석 반송 반신 반액 반역 반영 반입
+반점 반정 반증 반질 반출 반품 반향 발간 발굴 발군 발급 발단 발달 발동 발병 발설 발성 발신 발악 발암 발열 발의 발작 발족 발진 발탁 발판 발행 발현
+방공 방금 방년 방랑 방면 방목 방불 방생 방습 방실 방역 방열 방음 방임 방장 방적 방전 방정 방종 방죽 방직 방책 방첩 방청 방출 방충 방침 방탄 방탕
+방편 방풍 방한 배격 배경 배급 배당 배란 배반 배상 배석 배설 배송 배식 배신 배심 배역 배열 배영 배웅 배율 배임 배전 배점 배정 배척 배출 배탈 배편
+배합 배달 백골 백과 백군 백금 백년 백면 백반 백발 백방 백분 백설 백승 백악 백양 백열 백옥 백운 백일 백전 백정 번번 번안 번창 번화 번듯 벌벌 범상
+범선 범칙 범행 범법 법당 법랑 법령 법명 법문 법복 법석 법안 법인 법전 법학 법회 벽돌 벽력 벽촌 벽화 변경 변방 변변 변별 변상 변색 변성 변심 변압
+변전 변절 변종 변질 변천 변칙 변통 변혁 변형 별궁 별반 별별 별종 별칭 병균 병동 병립 병명 병목 병석 병약 병영 병장 병적 병졸 병충 병폐 병합 병행
+보감 보강 보건 보균 보급 보답 보람 보름 보복 보살 보상 보습 보안 보약 보온 보육 보은 보장 보전 보정 보존 보증 보직 보충 보통 보필 보험 보행 복강
+복날 복덕 복부 복선 복식 복역 복용 복음 복적 복직 복창 복통 복학 본국 본당 본문 본분 본선 본연 본위 본의 본인 본적 본전 본향 봉건 봉분 봉송 봉양
+봉인 봉직 봉착 봉합 봉헌 봉화 부각 부검 부결 부군 부근 부담 부당 부덕 부동 부락 부록 부문 부상 부설 부속 부식 부실 부양 부업 부역 부응 부인 부장
+부적 부전 부정 부족 부종 부진 부착 부축 부친 부탁 부품 부합 부활 부흥 북녘 북단 북동 북문 북부 북진 북향 분간 분권 분당 분량 분만 분발 분방 분별
+분분 분산 분신 분양 분업 분장 분점 분출 분침 분탕 분통 분향 분홍 불결 불경 불공 불능 불당 불멸 불명 불문 불발 불복 불상 불성 불손 불순 불심 불온
+불운 불응 불의 불참 불청 불통 불합 붕당 붕산 빈국 빈농 빈말 빈발 빈혈 빈틈 빙결 빙과 빙빙 빙상 빙설 빙점 사각 사감 사건 사격 사견 사경 사공 사관
+사극 사금 사념 사단 사담 사력 사령 사립 사망 사면 사멸 사명 사문 사물 사발 사방 사범 사법 사변 사별 사본 사분 사상 사색 사생 사석 사선 사설 사슬
+사식 사신 사실 사심 사안 사암 사약 사양 사업 사역 사연 사열 사옥 사욕 사용 사육 사은 사의 사인 사임 사장 사적 사전 사절 사정 사족 사증 사직 사찰
+사창 사철 사촌 사칭 사탕 사학 사항 사형 사활 사흘 삭감 삭막 삭풍 산간 산문 산물 산발 산신 산악 산양 산장 산전 산중 산천 산촌 산출 산학 산행 살갗
+살길 살상 살육 살점 살충 살판 삼강 삼남 삼단 삼등 삼림 삼면 삼복 삼삼 삼색 삼생 삼선 삼성 삼신 삼엄 삼일 삼진 삼층 삼한 삼합 삽입 삽질 삽화 상감
+상객 상견 상경 상공 상극 상급 상냥 상념 상단 상등 상록 상륙 상면 상복 상봉 상석 상설 상속 상술 상연 상영 상온 상용 상위 상응 상의 상임 상전 상점
+상정 상종 상중 상책 상춘 상큼 상판 상한 상행 상향 상현 상형 상흔 색맹 색실 색욕 색인 색정 색출 생강 생계 생년 생동 생략 생물 생생 생성 생식 생신
+생약 생업 생육 생장 생질 생판 석공 석면 석별 석불 석상 석순 석연 석판 선각 선견 선결 선곡 선공 선단 선동 선량 선례 선린 선망 선명 선별 선봉 선분
+선불 선산 선선 선술 선승 선식 선실 선악 선약 선양 선열 선용 선인 선임 선입 선장 선점 선종 선진 선창 선천 선출 선친 선풍 선행 선혈 선형 설경 설계
+설국 설날 설명 설문 설법 설복 설산 설상 설악 설욕 설전 설화 섬김 섬섬 섭렵 섭섭 섭식 섭정 성균 성금 성급 성령 성명 성문 성별 성분 성불 성상 성심
+성업 성역 성은 성의 성전 성정 성좌 성직 성찬 성찰 성충 성큼 성함 성향 성현 성형 성혼 세간 세공 세균 세금 세력 세련 세목 세밀 세법 세속 세습 세심
+세안 세율 세입 세정 세종 세출 세칙 세탁 세평 세면 소감 소견 소굴 소극 소급 소년 소독 소동 소득 소란 소량 소령 소멸 소명 소박 소방 소변 소복 소산
+소상 소생 소속 소송 소식 소신 소심 소염 소음 소인 소임 소작 소장 소절 소정 소중 소집 소총 소출 소탈 소탕 소통 소품 소학 소한 소행 소형 소홀 속공
+속단 속달 속독 속물 속셈 속속 속옷 속인 속출 속칭 속편 속행 손길 손상 손색 손익 솔깃 솔밭 솔선 솔솔 송년 송송 송유 송장 송전 송출 수감 수갑 수강
+수건 수경 수공 수급 수난 수납 수당 수달 수동 수락 수량 수련 수렵 수령 수록 수륙 수립 수면 수명 수목 수문 수발 수법 수병 수분 수산 수상 수색 수석
+수선 수성 수송 수술 수습 수식 수신 수심 수압 수액 수양 수업 수역 수열 수온 수용 수육 수은 수익 수인 수장 수적 수전 수절 수족 수준 수직 수질 수집
+수척 수축 수출 수칙 수탈 수탁 수통 수판 수평 수필 수행 수험 수혈 수형 수확 수훈 숙달 숙련 숙연 숙직 숙청 순경 순금 순대 순면 순박 순방 순응 순익
+순정 순탄 순풍 순항 순행 순화 술독 술법 술술 술책 숨김 숭늉 숭상 숭숭 습식 습작 승격 승급 승법 승복 승선 승인 승전 승천 승화 시각 시공 시국 시급
+시력 시련 시름 시립 시민 시범 시선 시설 시속 시식 시신 시약 시연 시옷 시원 시인 시일 시작 시적 시점 시정 시종 시중 시집 시책 시청 시침 시판 시합
+시행 시험 시댁 식료 식목 식민 식성 식순 식염 식용 식음 식인 식장 식전 식품 신간 신곡 신랄 신령 신명 신물 신방 신변 신병 신봉 신분 신산 신상 신생
+신선 신설 신성 신속 신식 신실 신심 신약 신열 신음 신의 신임 신작 신장 신전 신정 신진 신참 신축 신춘 신출 신탁 신통 신품 신학 신형 신흥 실각 실격
+실과 실록 실밥 실선 실성 실연 실용 실의 실익 실장 실적 실전 실증 실직 실질 실책 실측 실탄 실학 실행 실향 실현 실형 심금 심령 심방 심복 심산 심상
+심성 심심 심연 심의 심적 심증 심폐 심화 십년 십만 십상 십분 십장 십진 아군 아낙 아담 아둔 아량 아성 아연 아전 아집 아첨 아편 아픔 악감 악극 악단
+악담 악덕 악독 악랄 악력 악령 악명 악법 악상 악성 악습 악연 악의 악인 악장 악전 악정 악질 악평 악필 악행 악화 안건 안과 안녕 안달 안석 안약 안온
+안장 안중 안착 안팎 알력 알선 알약 알현 암담 암송 암실 암약 암행 압권 압송 압승 압연 압정 압착 앙금 앙숙 앙심 앙탈 애걸 애견 애국 애독 애련 애석
+애송 애용 애인 애장 애절 애정 애증 애착 애창 애칭 애통 애향 애환 액면 액운 액정 액화 앵글 야간 야경 야근 야금 야단 야담 야당 야만 야망 야박 야밤
+야산 야생 야속 야식 야심 야영 야욕 야인 야전 야학 야행 야합 약골 약력 약방 약병 약식 약용 약점 약정 약진 약칭 약학 약화 양각 양계 양곡 양국 양궁
+양극 양단 양달 양력 양민 양방 양봉 양분 양산 양성 양손 양순 양약 양양 양옥 양육 양은 양잠 양장 양적 양질 양철 양측 양친 양편 양품 양화 어감 어근
+어눌 어둠 어망 어민 어법 어선 어순 어업 어음 어장 어절 어족 어종 어질 어촌 어항 억만 억울 억척 언동 언명 언문 언변 언성 언약 언쟁 언질 언행 얼룩
+엄동 엄명 엄밀 엄살 엄선 엄연 엄정 엄중 업계 여간 여객 여건 여걸 여관 여권 여념 여단 여담 여당 여력 여론 여명 여백 여벌 여분 여색 여생 여성 여승
+여식 여신 여실 여왕 여운 여울 여인 여장 여전 여정 여진 여한 여행 여흥 역경 역군 역동 역류 역법 역병 역산 역성 역순 역작 역장 역점 역정 역참 역풍
+연간 연감 연결 연관 연골 연공 연근 연단 연동 연등 연령 연례 연륜 연립 연말 연명 연방 연변 연병 연분 연산 연상 연석 연성 연승 연식 연안 연약 연연
+연예 연옥 연음 연인 연일 연임 연잎 연재 연적 연전 연정 연중 연착 연탄 연통 연합 연행 연혁 열강 열렬 열망 열반 열변 열연 열전 열탕 열풍 열혈 염력
+염분 염불 염산 염장 염전 염탐 엽총 영관 영남 영농 영달 영동 영락 영령 영면 영문 영물 영민 영산 영상 영생 영성 영악 영약 영업 영영 영위 영육 영입
+영적 영전 영점 영정 영창 영특 영합 영험 옥답 옥색 옥석 옥중 옥편 온건 온난 온당 온량 온실 온전 온탕 온통 온풍 온화 올림 옹벽 옹색 옹졸 요강 요건
+요금 요긴 요란 요람 요령 요망 요물 요법 요술 요약 요양 요염 요인 요일 요절 요점 요정 요즘 요청 요충 요통 요행 욕정 용궁 용단 용달 용렬 용례 용병
+용법 용변 용안 용액 용의 용인 용적 용접 우군 우람 우량 우롱 우물 우박 우방 우범 우상 우선 우송 우승 우열 우울 우의 우익 우직 우천 우측 우편 우환
+운영 운용 운임 운집 운항 울분 울산 울상 울컥 웅비 유감 유격 유급 유년 유념 유능 유독 유람 유랑 유력 유령 유린 유망 유명 유목 유물 유발 유방 유별
+유복 유산 유상 유생 유선 유성 유속 유숙 유순 유식 유신 유실 유심 유약 유언 유역 유연 유엔 유용 유익 유인 유일 유입 유적 유전 유정 유족 유종 유착
+유창 유출 유충 유탄 유통 유품 유학 유한 유행 유혈 유형 유혹 육각 육감 육면 육박 육신 육안 육영 육중 육즙 육질 육친 육탄 윤년 윤락 윤번 윤색 윤작
+율동 율법 율격 융단 융성 융통 융합 은닉 은덕 은둔 은막 은박 은색 은신 은연 은인 은전 은총 은퇴 은폐 음각 음계 음담 음독 음률 음반 음복 음산 음색
+음속 음양 음역 음영 음운 음율 음절 음정 음질 음침 음향 음험 음흉 읍내 읍민 읍성 응결 응낙 응당 응분 응석 응접 응찰 응축 이견 이국 이권 이단 이달
+이동 이득 이력 이론 이름 이목 이물 이민 이발 이방 이번 이변 이별 이북 이산 이상 이색 이성 이송 이식 이양 이역 이왕 이용 이웃 이율 이음 이익 이장
+이적 이전 이점 이정 이종 이중 이직 이질 이층 이탈 이틀 이편 이합 이행 이혼 익명 익살 익숙 익일 인감 인과 인근 인덕 인륜 인명 인문 인민 인복 인분
+인산 인삼 인선 인성 인솔 인습 인식 인신 인심 인양 인용 인장 인중 인증 인질 인천 인편 인화 일각 일갈 일감 일견 일과 일군 일급 일념 일단 일독 일동
+일람 일련 일례 일명 일방 일변 일별 일분 일산 일색 일선 일설 일손 일순 일신 일심 일약 일언 일억 일익 일인 일일 일임 일장 일전 일절 일족 일종 일직
+일진 일천 일침 일탈 일편 일품 일행 일화 임관 임박 임산 임업 임의 임전 임직 입각 입건 입국 입궐 입당 입동 입방 입법 입석 입선 입성 입식 입신 입실
+입안 입양 입영 입적 입점 입질 입찰 입춘 입출 입항 입헌 작금 작당 작동 작렬 작명 작물 작법 작살 작성 작약 작열 작위 작정 작중 잔금 잔당 잔상 잔설
+잔손 잔영 잔인 잔잔 잔정 잠결 잠식 잠업 잠자 잠정 잡목 잡문 잡물 잡상 잡식 잡일 잡종 잡탕 잡학 장검 장국 장년 장담 장렬 장례 장막 장만 장문 장발
+장병 장본 장삼 장생 장성 장손 장송 장승 장식 장신 장악 장안 장엄 장염 장옷 장음 장의 장인 장작 장장 장전 장정 장족 장중 장착 장총 장편 장한 장형
+장화 적격 적국 적금 적란 적립 적법 적병 적분 적색 적선 적설 적송 적의 적임 적장 적적 적절 적정 적중 적진 적출 전각 전갈 전공 전과 전근 전념 전답
+전당 전동 전등 전락 전란 전람 전략 전량 전령 전례 전말 전매 전멸 전면 전몰 전방 전범 전법 전별 전복 전북 전분 전산 전생 전선 전성 전속 전승 전실
+전심 전압 전액 전언 전업 전역 전열 전용 전운 전율 전인 전일 전임 전입 전장 전적 전전 전직 전집 전편 전폭 전함 전향 전형 절감 절경 절단 절명 절박
+절식 절실 절연 절의 절전 절절 절찬 절충 절통 절판 절필 점등 점멸 점선 점성 점액 점장 점점 점착 점철 접견 접경 접목 접선 접안 접전 접점 접종 접합
+정각 정감 정강 정객 정견 정결 정계 정곡 정공 정국 정글 정남 정녕 정당 정독 정돈 정동 정량 정력 정렬 정령 정례 정론 정립 정맥 정물 정박 정반 정방
+정벌 정법 정변 정병 정복 정본 정북 정분 정산 정색 정석 정선 정설 정승 정실 정액 정양 정연 정염 정온 정육 정음 정인 정작 정장 정적 정전 정절 정점
+정정 정중 정진 정찬 정찰 정탐 정통 정평 정품 정학 정합 정형 정혼 정훈 족벌 족장 족적 족족 존립 존망 존속 존재 졸필 종각 종단 종묘 종반 종별 종손
+종식 종신 종양 종업 종영 종일 종장 종적 종전 종족 종종 종친 종탑 주간 주객 주걱 주검 주관 주군 주권 주눅 주동 주둔 주력 주렴 주름 주립 주막 주먹
+주목 주문 주물 주민 주발 주방 주범 주법 주벽 주변 주빈 주산 주색 주석 주선 주성 주술 주식 주신 주안 주연 주옥 주의 주인 주일 주입 주장 주적 주전
+주점 주정 주종 주중 주책 주축 주춤 주택 주필 주행 주형 주홍 죽순 죽통 준공 준령 준엄 준용 준칙 줄줄 중견 중계 중공 중급 중년 중단 중동 중등 중략
+중량 중반 중벌 중범 중병 중복 중산 중상 중생 중석 중성 중순 중식 중신 중압 중역 중엽 중용 중위 중의 중인 중임 중장 중전 중절 중정 중졸 중증 중진
+중책 중천 중첩 중층 중탕 중퇴 중편 중풍 중형 중화 즉결 즉위 증감 증강 증산 증설 증손 증식 증액 증정 증축 증폭 지각 지경 지국 지급 지능 지당 지독
+지략 지령 지론 지름 지망 지면 지명 지목 지문 지반 지방 지번 지법 지병 지분 지불 지상 지선 지성 지속 지순 지식 지압 지양 지역 지연 지열 지엽 지옥
+지인 지장 지적 지점 지정 지존 지중 지진 지질 지참 지척 지천 지청 지축 지출 지층 지침 지칭 지탄 지탱 지평 지필 지향 지형 직결 직경 직계 직급 직능
+직렬 직립 직면 직명 직물 직분 직설 직성 직속 직송 직언 직역 직영 직인 직임 직제 직통 직필 직할 직함 직행 진격 진경 진공 진국 진군 진급 진담 진득
+진력 진맥 진물 진법 진본 진상 진성 진솔 진액 진언 진영 진용 진위 진의 진입 진전 진중 진진 진찰 진창 진척 진통 진퇴 진폭 진품 진행 진혼 진홍 진흥
+질곡 질량 질박 질산 질식 질의 질적 질질 짐작 짐짓 짐칸 집결 집계 집산 집성 집약 집필 집행 징계 징벌 징병 징역 징용 징집 착공 착란 착복 착상 착색
+착석 착안 착잡 찬란 찬장 찬탄 찬합 찰밥 찰흙 참극 참담 참말 참변 참살 참상 참선 참작 참정 참형 참혹 참화 참회 창간 창건 창공 창극 창단 창당 창백
+창법 창생 창설 창안 창의 창창 창출 책략 책방 책정 처단 처량 처방 처벌 처분 처신 처음 처장 처절 처참 처첩 처형 척결 척박 척척 천간 천금 천년 천당
+천덕 천륜 천만 천명 천민 천박 천방 천변 천상 천생 천성 천식 천신 천심 천안 천양 천억 천운 천인 천일 천정 천직 천진 천착 천천 천칭 천품 천행 철갑
+철강 철골 철군 철근 철망 철문 철물 철봉 철석 철선 철심 철인 철창 철책 철칙 철탑 철통 철폐 철혈 첨병 첨삭 첨탑 첩경 첩약 첩첩 청각 청강 청과 청동
+청량 청렴 청록 청명 청문 청백 청빈 청순 청승 청약 청운 청정 청중 청진 청천 청첩 청풍 촉각 촉감 촉박 촉발 촉진 촉촉 촌극 촌락 촌민 촌장 촌철 촌평
+총각 총격 총검 총력 총론 총살 총상 총선 총성 총신 총액 총점 총칙 총칭 총통 총판 총평 총합 총화 축문 축약 축의 축일 축전 축척 축출 춘몽 춘분 춘설
+춘정 춘풍 춘향 출감 출격 출결 출국 출금 출납 출동 출력 출몰 출범 출병 출산 출생 출연 출옥 출전 출정 출중 출품 출항 출현 충견 충당 충동 충만 충신
+충실 충심 충언 충의 충정 충직 충천 충혈 측근 측백 측선 측실 측은 층간 층계 층층 친목 친분 친선 친손 친숙 친일 친족 친필 친형 칠순 칠흑 침공 침례
+침목 침상 침실 침엽 침울 침입 침전 침침 침탈 침통 칭송 쾌락 쾌감 쾌속 쾌적 쾌청 쾌척 쾌승 타결 타격 타국 타당 타락 타령 타박 타산 타살 타성 타액
+타율 타인 타작 타전 타점 타종 타진 타향 타협 탁견 탁발 탁상 탁송 탁탁 탄도 탄복 탄성 탄신 탄약 탄탄 탄핵 탈곡 탈골 탈법 탈영 탈옥 탈의 탈장 탈퇴
+탐닉 탐독 탐문 탐방 탐탁 탑골 탕감 탕평 태극 태동 태만 태몽 태반 태백 태산 태생 태양 태업 태연 태음 태중 태풍 태평 태학 택일 토굴 토론 토막 토목
+토벌 토산 토성 토속 토양 토착 토질 통감 통근 통달 통독 통렬 통발 통상 통설 통속 통솔 통용 통첩 통칭 통탄 통통 통풍 통학 통한 통화 투견 투명 투박
+투병 투석 투숙 투신 투약 투입 투쟁 투정 투척 투철 투항 투혼 특강 특등 특례 특명 특상 특색 특선 특실 특약 특유 특전 특종 특진 특질 특집 특출 특판
+특혜 특화 파격 파견 파경 파국 파급 파동 파란 파면 파멸 파문 파발 파벌 파병 파산 파생 파선 파손 파업 파열 파장 파전 파종 파죽 파출 파탄 파편 판각
+판국 판례 판명 판별 판본 판판 판화 팔각 팔방 팔십 패륜 패망 패색 패션 패악 패인 패장 패전 패총 팽창 팽팽 편달 편력 편벽 편성 편승 편육 편의 편익
+편입 편중 편집 편철 편평 편향 평년 평당 평론 평민 평방 평복 평상 평안 평양 평일 평점 평정 평준 평탄 평평 평행 포격 포경 포근 포동 포만 포말 포목
+포박 포병 포복 포상 포석 포섭 포성 포승 포식 포악 포옹 포용 포장 포졸 포착 포탄 포함 포획 폭군 폭동 폭등 폭락 폭압 폭약 폭언 폭음 폭정 폭죽 표결
+표면 표명 표방 표백 표범 표본 표상 표식 표적 표절 표준 표출 표층 표현 품계 품안 품종 품평 품행 풍금 풍력 풍만 풍문 풍물 풍상 풍설 풍성 풍악 풍운
+풍전 풍진 풍향 풍화 필기 필납 필담 필력 필명 필묵 필법 필봉 필살 필생 필진 필통 필화 핍박 하강 하객 하계 하급 하늘 하단 하달 하등 하락 하명 하반
+하복 하산 하선 하순 하숙 하인 하절 하중 하직 하천 하청 하층 하편 하품 하필 하향 하현 하혈 학계 학과 학군 학당 학덕 학령 학명 학벌 학병 학살 학식
+학연 학예 학장 학적 학질 학창 학칙 학풍 한갓 한결 한계 한낮 한눈 한때 한랭 한량 한문 한방 한번 한산 한성 한식 한심 한양 한옥 한인 한일 한잔 한적
+한점 한족 한중 한직 한참 한창 한철 한층 할당 할멈 할복 함께 함락 함량 함몰 함석 함양 함장 함축 함흥 합계 합금 합당 합방 합병 합석 합세 합숙 합심
+합일 합작 합장 합판 항간 항균 항렬 항명 항변 항생 항성 항속 항암 항일 항쟁 항적 항전 항행 해결 해경 해골 해군 해금 해난 해당 해독 해동 해명 해몽
+해물 해박 해발 해방 해병 해산 해상 해석 해설 해송 해신 해악 해안 해약 해양 해역 해열 해운 해일 해임 해장 해적 해전 해직 해충 해탈 해학 해협 행각
+행군 행락 행랑 행방 행색 행선 행성 행실 행인 행장 행적 행정 향긋 향년 향락 향방 향불 향약 향연 향학 허겁 허공 허락 허망 허물 허상 허송 허식 허실
+허약 허언 허용 허장 허점 허탈 허탕 허풍 헌금 헌납 헌병 헌장 헌정 헌책 험난 험담 험악 험준 현격 현달 현물 현생 현악 현역 현인 현존 현직 현찰 현충
+현판 현행 현혹 혈당 혈맥 혈맹 혈색 혈안 혈연 혈육 혈전 혈청 혈흔 혐의 협곡 협소 협업 협잡 협찬 형국 형법 형색 형설 형성 형용 형장 형질 형통 형평
+혹독 혹성 혹평 혹한 혼담 혼령 혼백 혼선 혼성 혼신 혼약 혼연 혼용 혼전 혼절 혼종 혼탁 혼혈 홀몸 홀연 홍등 홍색 홍안 홍역 홍익 효력 효성 효심 효용
+효험 효행 후각 후견 후궁 후년 후덕 후면 후문 후반 후발 후방 후불 후생 후속 후손 후신 후일 후임 후진 후천 후편 후한 후학 훈계 훈방 훈육 훈풍 훈훈
+휴간 휴강 휴면 휴양 휴업 휴장 휴전 휴정 휴직 휴학 흉계 흉금 흉몽 흉물 흉벽 흉작 흉측 흉통 흉흉 흑발 흑빛 흑색 흑석 흑연 흑점 흑판 흘림 흠결 흠집
+흠칫 흡착 흥건 흥망 흥성 흥청 힐난
+외적 외향 외형 외벽 외길 외동 외인 외과 회견 회답 회심 회갑 회귀 회화 회충 회춘 최강 최적 최면 최장 최단 퇴출 퇴적 퇴색 퇴폐 퇴화 괴멸 괴한 괴상
+쇠망 쇠퇴 죄목 죄명 뇌성 귀향 귀감 귀빈 귀천 휘발 휘청 취급 취임 취객 취합 과밀 과반 과묵 과음 과적 과업 화근 화공 화력 화상 화약 화염 화풍 화학
+화형 화실 화성 좌담 좌변 좌천 의복 의병 의붓 의젓 의연 희곡 희색 예감 예견 예금 예능 예민 예방 예상 예선 예술 예약 예언 예절 예측 예식 예정 예년
+예물 예복 예산 예속 예습 예찬 예탁 예행 계산 계속 계약 계급 계몽 계층 계발 계명 계통 계승 계엄 폐렴 폐간 폐업 폐품 폐장 폐막 폐병 폐암 혜택 혜성
+혜안 단계 생계 설계 실례 통계 합계 연계 공예 문예 명예 특혜 화폐 은폐 존폐 철폐 병폐 순례 결례 정례 판례 범례 장례 의례 왜곡 법회 작위 상위 영위
+결의 논의 성의 신의 열의 임의 본의 선의 악의 성과 학과 전과 일과 문과 외과 안과 공과 강좌 계좌 감화 번화 분화 석화 순화 악화 온화 참화 통화 극화
+담화 삽화 설화 열화 염화 일화 장화 점화 구원 대원 부원 서원 요원 조원 후원 교원 개원 세관 교관 여관 차관 소관 부관 개관 기권 주권 여권 이권 채권
+채광 야광 교황 여왕 부활 교환 소환 기획 세월 과외
+오페라 사이다 아시아 러시아 캐나다 코리아 하와이 메시지 토스트 나이프 라이터 마우스 모니터 키보드 프린터 타이어 사파리 하모니 파스타 디스코
+오보에 비올라 스피드 바이크 크루즈 가리비 이파리 저고리 노리개 미리내 미모사 오누이 사나이 우거지 시래기 오이지
+`;
+const [EASY_RAW, HARD_RAW = ''] = RAW.split('##');
+const seenW = new Set();
+function build(raw) {
+  const out = [];
+  for (const w of raw.trim().split(/\s+/)) {
+    if (!w || seenW.has(w)) continue;
+    seenW.add(w);
+    const j = decompose(w);
+    if (j && j.length === 6 && compose(j) !== null) out.push({ w, j });
+  }
+  return out;
+}
+// 추측으로는 받지만 정답으로는 내지 않는 단어 (모두 실제 6자모 단어만 적음)
+const NOT_ANSWER = new Set(`
+항상 정말 온갖 실컷 줄곧 문득 돌연 홀연 짐짓 흠칫 휘청 번번 별별 근근 겸상 범벅 열심 용감 솔직 민망 엄격 굴착 탕약 뽀뽀
+간단 간편 간절 강렬 건실 겸손 경솔 곤란 공손 궁금 근면 급격 능숙 단순 답답 당당 독특 막막 막연 막중 명랑 묵직 민첩 밀접
+박식 번잡 복잡 분명 불량 불순 불편 빈번 삭막 상냥 선명 섭섭 성급 순진 신속 신중 심각 악랄 안락 엄밀 엄숙 엄정 엄중 영롱
+온순 온전 온화 울창 웅장 은밀 음침 음흉 익숙 잔인 잔잔 장엄 적절 절실 정밀 정숙 정직 준엄 진솔 착실 찬란 참담 참혹 천박
+청렴 청순 총명 충분 충실 친밀 친숙 침착 침침 탐탁 태연 통렬 특별 편안 평범 평탄 평평 풍만 풍성 풍족 필연 한적 한심 험난
+험악 험준 현명 혹독 화창 흉측 흉흉 희박 희한 흥건 막강 갑갑 낭랑 영악 의젓 억울 엉망 울적 적막 혼잡 흡족 순탄
+겁탈 윤락 살육 학살 패륜 혈흔 할복 흉물 욕설
+납골 극심 농산 단번 발랄 방독 변함 빙벽 살벌 삼천 상반 석굴 승합 알곡 의약 잠실 적당 절친 종착 중학 친근 과감 죄송 돌집 굴밥 완두
+일본 중국 독일 영국 몽골 광주 홍콩 강남 남산 한강 북한 단군
+갑판 감금 감별 강적 검문 검술 결빙 경멸 경상 경작 경적 곤봉 골반 공덕 공법 공산 공습 관사 광야 국법 국장 국정 군악 군함
+굴곡 굴욕 궁극 극단 근방 금년 금상 급등 낙방 낙천 난폭 남용 낭설 녹말 녹용 논평 농악 단면 단역 단열 단정 단절 담판 당국
+당면 덕망 독선 독약 독점 돌변 동족 득실 등잔 막간 막판 만삭 말단 망각 명목 명분 목탁 몰락 몽상 문단 문신 물량 민심 밀감
+박멸 박탈 반란 발각 발령 방범 번복 벌목 범람 범용 법적 벽장 벽면 변론 복면 복병 복종 본론 본업 봉변 북상 분단 분란 분말
+분할 불면 빈약 빈민 산성 산적 산정 살균 상벌 상습 상층 석방 선착 설정 섬멸 속박 속설 속성 송신 숙명 숙적 순산 술상 숨통
+습격 습성 승산 식견 신망 실명 실상 실업 실정 심문 심층 심혈 악착 알몸 암흑 압축 약탈 양상 억압 억측 엄금 엄벌 업종 역적
+열등 열병 염증 엽전 영공 영장 온상 완비 용건 용역 운율 원가 위탁 위축 위법 응징 의존 인적 인종 인출 일격 일당 임종 입산
+잔병 잔업 잔혹 잠적 잠입 잡념 장학 적발 전격 전송 전신 전염 접착 족속 졸작 종결 종군 종말 죽창 준법 즉답 증진 직전 진압
+질풍 집착 천벌 천적 철분 청산 총탄 축산 측량 칠석 침략 침몰 침범 침식 탄압 탄산 탕진 통곡 판촉 편법 편찬 폭력 풍랑 필경
+필적 할증 합산 혈통 협박 형벌 혼돈 흉악 흉상 흉년 흑막 흑심 흑인 흡입 쇠약 뇌물 죄인 휘장 산화 불화 명의 사관 주관 수원
+고원 화폭 과잉 와중 외상 뒤축 무리수 노다지 아지트 고모부 이모부 시누이 노가리 가자미 무더기 오소리 아가미 소쿠리 거머리
+둑길 강둑 문살 곰국 콩밥 밭일 논길 들길 원소 원시 원수 원조 원서
+`.trim().split(/\s+/));
+const EASY_ALL = build(EASY_RAW);
+const HARD_ALL = build(HARD_RAW);
+const ALL = EASY_ALL.concat(HARD_ALL);
+const EASY = EASY_ALL.filter(x => !NOT_ANSWER.has(x.w));
+const HARD = HARD_ALL.filter(x => !NOT_ANSWER.has(x.w));
+const ANSWERS_ALL = EASY.concat(HARD);
+const BYWORD = new Map(ALL.map(x => [x.w, x]));
+const DICT = new Set(ALL.map(x => x.j.join('')));
+
+// 배포 시 페이지 옆에 DICT_FILE을 두면 추측 허용 단어로 합쳐요.
+// 형식: 한 줄에 한 단어(또는 공백 구분). 6자모가 아닌 단어와 한글 아닌 글자는 알아서 걸러요.
+async function loadExtraDict() {
+  try {
+    const res = await fetch(DICT_FILE);
+    if (!res.ok) return;
+    const text = await res.text();
+    let added = 0;
+    for (const raw of text.split(/\s+/)) {
+      const w = raw.replace(/[^가-힣]/g, '');
+      if (!w) continue;
+      const j = decompose(w);
+      if (!j || j.length !== 6) continue;
+      const k = j.join('');
+      if (!DICT.has(k) && compose(j) !== null) { DICT.add(k); added++; }
+    }
+    if (added > 0) {
+      if (!prefs.strictTouched) prefs.strict = true;
+      if (S) render();
+    }
+  } catch (e) {}
+}
+
+// ---------- 저장 ----------
+function load(key, fb) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } }
+function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+
+// ---------- 날짜 (한국 시간) ----------
+const DAY_MS = 864e5, KST = 9 * 36e5;
+const EPOCH = Date.parse(LAUNCH_DATE + 'T00:00:00Z');
+function todayKST() { return new Date(Date.now() + KST).toISOString().slice(0, 10); }
+function prevDay(d) { return new Date(Date.parse(d + 'T00:00:00Z') - DAY_MS).toISOString().slice(0, 10); }
+function dayNo(d) { return Math.max(1, Math.floor((Date.parse(d + 'T00:00:00Z') - EPOCH) / DAY_MS) + 1); }
+function msToNext() { const now = Date.now() + KST; return (Math.floor(now / DAY_MS) + 1) * DAY_MS - now; }
+function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function pickFrom(pool, n, r) { const p = pool.slice(), out = []; for (let i = 0; i < n; i++) out.push(p.splice(Math.floor(r() * p.length), 1)[0]); return out; }
+
+// ---------- 상태 ----------
+const prefs = Object.assign({ mode: 'daily', n: 1, strict: false, hard: false }, load('moa-prefs', {}));
+prefs.n = Math.min(4, Math.max(1, prefs.n | 0)) || 1;
+if (prefs.mode !== 'inf') prefs.mode = 'daily';
+let S, revealRow = -1, shakeRow = false, timer = null;
+let busy = false, keyLag = false, busyTimer = null;
+const reduceMotion = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+const FLIP_MS = reduceMotion ? 0 : 70 * 5 + 450;
+
+function makeState(mode, n, answers, guesses) {
+  const s = { mode, n, max: 4 + 2 * n, answers, guesses: [], solvedAt: Array(n).fill(-1), cur: [], over: false, won: false, recorded: false };
+  for (const g of guesses) applyGuess(s, g);
+  return s;
+}
+function applyGuess(s, g) {
+  s.guesses.push(g);
+  const row = s.guesses.length - 1;
+  s.answers.forEach((a, b) => { if (s.solvedAt[b] < 0 && g.join('') === a.j.join('')) s.solvedAt[b] = row; });
+  const all = s.solvedAt.every(x => x >= 0);
+  if (all || s.guesses.length >= s.max) { s.over = true; s.won = all; }
+}
+function persist() {
+  const data = { g: S.guesses.map(x => x.join('')), r: S.recorded };
+  if (S.mode === 'daily') save(`moa-day-${S.day}-${S.n}`, data);
+  else save(`moa-inf-${S.n}`, Object.assign(data, { a: S.answers.map(x => x.w) }));
+}
+function start() {
+  const n = prefs.n;
+  if (prefs.mode === 'daily') {
+    const day = todayKST();
+    const ans = pickFrom(EASY, n, rng(hashStr(`moa:${day}:${n}`)));
+    const saved = load(`moa-day-${day}-${n}`, null);
+    S = makeState('daily', n, ans, saved ? saved.g.map(x => [...x]) : []);
+    S.day = day; S.recorded = !!(saved && saved.r);
+  } else {
+    let saved = load(`moa-inf-${n}`, null);
+    let ans = saved && Array.isArray(saved.a) ? saved.a.map(w => BYWORD.get(w)) : null;
+    if (!ans || ans.length !== n || ans.some(x => !x) || (saved && saved.r)) { ans = null; saved = null; }
+    if (!ans) ans = pickFrom(prefs.hard ? ANSWERS_ALL : EASY, n, Math.random);
+    S = makeState('inf', n, ans, saved ? saved.g.map(x => [...x]) : []);
+    persist();
+  }
+  revealRow = -1;
+  busy = false; keyLag = false; clearTimeout(busyTimer);
+  dayNotice = false;
+  render();
+}
+function newInf() { save(`moa-inf-${prefs.n}`, null); start(); }
+
+function score(g, a) {
+  const r = Array(6).fill('b'), cnt = {};
+  for (let i = 0; i < 6; i++) { if (g[i] === a[i]) r[i] = 'g'; else cnt[a[i]] = (cnt[a[i]] || 0) + 1; }
+  for (let i = 0; i < 6; i++) if (r[i] !== 'g' && cnt[g[i]] > 0) { r[i] = 'y'; cnt[g[i]]--; }
+  return r;
+}
+
+// ---------- 입력 ----------
+function type(jamo) { if (S.over || busy) return; for (const ch of jamo) if (S.cur.length < 6) S.cur.push(ch); render(); }
+function back() { if (S.over || busy) return; S.cur.pop(); render(); }
+function submit() {
+  if (S.over || busy) return;
+  if (S.cur.length < 6) return fail('6칸을 모두 채워 주세요');
+  const word = compose(S.cur);
+  if (word === null) return fail('한글 글자로 조합되지 않아요');
+  if (prefs.strict && !DICT.has(S.cur.join(''))) return fail(`'${word}'는 사전에 없는 단어예요`);
+  const before = S.solvedAt.slice();
+  applyGuess(S, S.cur.slice());
+  S.cur = [];
+  revealRow = S.guesses.length - 1;
+  const newly = S.solvedAt.filter((x, b) => x >= 0 && before[b] < 0).length;
+  if (S.over && !S.recorded) { record(); S.recorded = true; }
+  persist();
+  // 타일이 다 뒤집힐 때까지 자판 색은 이전 상태로 두고 입력도 막아요.
+  if (FLIP_MS) { busy = true; keyLag = true; }
+  render();
+  revealRow = -1;
+  const cur = S;
+  if (FLIP_MS) busyTimer = setTimeout(() => { if (S !== cur) return; busy = false; keyLag = false; renderKeys(); }, FLIP_MS);
+  if (S.over) {
+    setTimeout(() => toast(S.won ? cheer(S.guesses.length, S.max) : '아쉬워요. 정답을 확인해 보세요'), FLIP_MS + 50);
+    setTimeout(() => { if (S === cur) openModal('mStats'); }, FLIP_MS + 1100);
+  } else if (newly) {
+    setTimeout(() => toast(`${S.solvedAt.filter(x => x >= 0).length}/${S.n} 보드 완료`), FLIP_MS + 50);
+  }
+}
+function cheer(used, max) {
+  const r = used / max;
+  if (r <= 0.34) return '천재인가요?';
+  if (r <= 0.5) return '훌륭해요!';
+  if (r <= 0.75) return '잘했어요!';
+  return '아슬아슬하게 성공!';
+}
+function fail(msg) { shakeRow = true; toast(msg); render(); shakeRow = false; }
+
+// ---------- 기록 ----------
+function statKey() { return `${S.mode}-${S.n}`; }
+function record() {
+  const all = load('moa-stats', {});
+  const k = statKey();
+  const s = all[k] || { played: 0, wins: 0, streak: 0, best: 0, dist: {}, last: null, lastGame: null };
+  s.played++;
+  if (S.won) {
+    s.wins++;
+    s.dist[S.guesses.length] = (s.dist[S.guesses.length] || 0) + 1;
+    s.streak = S.mode === 'daily' ? (s.last === prevDay(S.day) ? s.streak + 1 : 1) : s.streak + 1;
+    s.best = Math.max(s.best, s.streak);
+    s.lastGame = S.guesses.length;
+  } else {
+    s.streak = 0; s.dist.x = (s.dist.x || 0) + 1; s.lastGame = 'x';
+  }
+  if (S.mode === 'daily') s.last = S.day;
+  all[k] = s; save('moa-stats', all);
+}
+function renderStats() {
+  const s = load('moa-stats', {})[statKey()] || { played: 0, wins: 0, streak: 0, best: 0, dist: {}, last: null, lastGame: null };
+  let streak = s.streak;
+  if (S.mode === 'daily' && s.last && s.last !== S.day && s.last !== prevDay(S.day)) streak = 0;
+  const rate = s.played ? Math.round((s.wins / s.played) * 100) : 0;
+  const label = (S.mode === 'daily' ? '오늘의 문제' : '무한 연습') + ` · 보드 ${S.n}개`;
+  let html = `<p class="small" style="margin-top:-6px">${label}</p>
+    <div class="nums"><div><b>${s.played}</b><span>판</span></div><div><b>${rate}</b><span>승률 %</span></div><div><b>${streak}</b><span>연속 성공</span></div><div><b>${s.best}</b><span>최고 연속</span></div></div>
+    <h3>몇 번 만에 맞혔나</h3><div class="dist">`;
+  const rows = [];
+  for (let i = Math.max(1, S.n); i <= S.max; i++) rows.push([String(i), s.dist[i] || 0, s.lastGame === i]);
+  rows.push(['실패', s.dist.x || 0, s.lastGame === 'x', true]);
+  const mx = Math.max(1, ...rows.map(r => r[1]));
+  for (const [lab, v, last, isFail] of rows) {
+    html += `<div class="dr${last && S.over ? ' last' : ''}${isFail ? ' fail' : ''}"><span>${lab}</span><div><div class="bar2" style="width:${Math.max(8, (v / mx) * 100)}%">${v}</div></div></div>`;
+  }
+  html += '</div>';
+  if (S.over) {
+    html += `<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px"><button type="button" class="btn" data-act="share">결과 공유</button>${S.mode === 'inf' ? '<button type="button" class="btn alt" data-act="again">한 판 더</button>' : '<button type="button" class="btn alt" data-act="toinf">무한 연습 하기</button>'}</div>`;
+    if (S.mode === 'daily') html += `<p class="small" style="text-align:right" data-countdown></p>`;
+  } else if (s.played === 0) {
+    html += '<p class="small">아직 기록이 없어요. 한 판 끝내면 여기에 쌓여요.</p>';
+  }
+  document.getElementById('statsBody').innerHTML = html;
+  tickCountdown();
+}
+
+// ---------- 공유 ----------
+function shareText() {
+  const E = { g: '🟢', y: '🟡', b: '⚪' };
+  const head = S.mode === 'daily' ? `모아쓰기 #${dayNo(S.day)} · 보드 ${S.n}개` : `모아쓰기 연습 · 보드 ${S.n}개`;
+  const lines = [head, `${S.won ? S.guesses.length : 'X'}/${S.max}`];
+  if (S.n === 1) {
+    lines.push('', ...S.guesses.map(g => score(g, S.answers[0].j).map(c => E[c]).join('')));
+  } else {
+    lines.push('');
+    S.answers.forEach((a, b) => {
+      const at = S.solvedAt[b];
+      const last = at >= 0 ? S.guesses[at] : S.guesses[S.guesses.length - 1];
+      const mini = at >= 0 ? '🟢🟢🟢🟢🟢🟢' : score(last, a.j).map(c => E[c]).join('');
+      lines.push(`${b + 1}번 ${mini} ${at >= 0 ? (at + 1) + '번' : '실패'}`);
+    });
+  }
+  const url = SITE_URL || (/^https?:/.test(location.protocol) && !/claude\.ai|claudeusercontent|localhost/.test(location.host) ? location.origin + location.pathname : '');
+  lines.push('', '#모아쓰기' + (url ? ' ' + url : ''));
+  return lines.join('\n');
+}
+function share() {
+  const t = shareText();
+  const fallback = () => { const ta = document.getElementById('shareText'); ta.value = t; openModal('mShare'); ta.focus(); ta.select(); };
+  try {
+    navigator.clipboard.writeText(t).then(() => toast('결과를 복사했어요. 친구에게 붙여넣어 보세요'), fallback);
+  } catch (e) { fallback(); }
+}
+
+// ---------- 그리기 ----------
+const $ = id => document.getElementById(id);
+const $boards = $('boards'), $kb = $('kb'), $status = $('status'), $result = $('result'), $toast = $('toast');
+const KROWS = [
+  ['ㅂ','ㅈ','ㄷ','ㄱ','ㅅ','ㅛ','ㅕ','ㅑ'],
+  ['ㅁ','ㄴ','ㅇ','ㄹ','ㅎ','ㅗ','ㅓ','ㅏ','ㅣ'],
+  ['ENTER','ㅋ','ㅌ','ㅊ','ㅍ','ㅠ','ㅜ','ㅡ','BACK']
+];
+function buildKeyboard() {
+  for (const r of KROWS) {
+    const row = document.createElement('div'); row.className = 'krow';
+    for (const k of r) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'key'; b.dataset.k = k;
+      if (k === 'ENTER' || k === 'BACK') b.classList.add('wide');
+      const lab = k === 'ENTER' ? '입력' : k === 'BACK' ? '지우기' : k;
+      b.innerHTML = `<span class="kmap"></span><span class="lab">${lab}</span>`;
+      b.setAttribute('aria-label', lab);
+      b.addEventListener('click', () => { if (k === 'ENTER') submit(); else if (k === 'BACK') back(); else type(k); b.blur(); });
+      row.appendChild(b);
+    }
+    $kb.appendChild(row);
+  }
+}
+const RANK = { b: 1, y: 2, g: 3 };
+function keyStates() {
+  return S.answers.map((a, b) => {
+    const m = {};
+    let lim = S.solvedAt[b] >= 0 ? S.solvedAt[b] + 1 : S.guesses.length;
+    if (keyLag) lim = Math.min(lim, S.guesses.length - 1);
+    for (let r = 0; r < lim; r++) {
+      const sc = score(S.guesses[r], a.j);
+      S.guesses[r].forEach((ch, i) => { if (!m[ch] || RANK[sc[i]] > RANK[m[ch]]) m[ch] = sc[i]; });
+    }
+    return m;
+  });
+}
+const SNAME = { g: '맞음', y: '자리 다름', b: '없음' };
+function renderKeys() {
+  const ks = keyStates();
+  $kb.querySelectorAll('.key').forEach(btn => {
+    const k = btn.dataset.k, map = btn.querySelector('.kmap');
+    if (k === 'ENTER' || k === 'BACK') return;
+    map.className = 'kmap m' + S.n;
+    let lit = false, cells = '';
+    for (let b = 0; b < S.n; b++) { const s = ks[b][k] || ''; if (s) lit = true; cells += `<i class="${s}"></i>`; }
+    map.innerHTML = cells;
+    btn.classList.toggle('lit', lit);
+  });
+}
+function dictLink(w) {
+  return `<a class="dl" href="https://stdict.korean.go.kr/search/searchResult.do?searchKeyword=${encodeURIComponent(w)}" target="_blank" rel="noopener" aria-label="${w} 뜻 보기">뜻</a>`;
+}
+function render() {
+  $boards.className = 'boards n' + S.n;
+  $boards.style.setProperty('--rows', S.max);
+  let html = '';
+  S.answers.forEach((a, b) => {
+    const solved = S.solvedAt[b];
+    const cls = solved >= 0 ? 'solved' + (solved === revealRow ? ' pop' : '') : (S.over ? 'failed' : '');
+    const showAns = solved >= 0 || S.over;
+    html += `<div class="board ${cls}" aria-label="${b + 1}번 보드"><div class="blabel"><span>${b + 1}번${solved >= 0 ? ` · ${solved + 1}번째` : ''}</span><span class="ans">${showAns ? a.w : ''}</span></div>`;
+    for (let r = 0; r < S.max; r++) {
+      let tiles = '';
+      if (r < S.guesses.length && (solved < 0 || r <= solved)) {
+        const g = S.guesses[r], sc = score(g, a.j);
+        for (let i = 0; i < 6; i++) {
+          const fl = r === revealRow ? ` flip" style="animation-delay:${i * 70}ms` : '';
+          tiles += `<div class="tile ${sc[i]}${fl}" aria-label="${g[i]} ${SNAME[sc[i]]}">${g[i]}</div>`;
+        }
+        html += `<div class="row">${tiles}</div>`;
+      } else if (r === S.guesses.length && solved < 0 && !S.over) {
+        for (let i = 0; i < 6; i++) tiles += `<div class="tile${S.cur[i] ? ' filled' : ''}">${S.cur[i] || ''}</div>`;
+        html += `<div class="row${shakeRow ? ' shake' : ''}">${tiles}</div>`;
+      } else {
+        const dim = solved >= 0 && r > solved;
+        for (let i = 0; i < 6; i++) tiles += `<div class="tile${dim ? ' dim' : ''}"></div>`;
+        html += `<div class="row">${tiles}</div>`;
+      }
+    }
+    html += '</div>';
+  });
+  $boards.innerHTML = html;
+  renderKeys();
+
+  document.querySelectorAll('.seg button[data-n]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === S.n)));
+  document.querySelectorAll('.seg button[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === S.mode)));
+  $('strict').checked = prefs.strict;
+  $('hard').checked = prefs.hard;
+  $('hardWrap').hidden = S.mode !== 'inf';
+  $('newgame').hidden = S.mode !== 'inf';
+
+  const solvedCount = S.solvedAt.filter(x => x >= 0).length;
+  $status.innerHTML = `<span>${S.mode === 'daily' ? `<b>오늘의 문제 #${dayNo(S.day)}</b> · ` : ''}남은 기회 <b>${S.max - S.guesses.length}</b> / ${S.max}${S.n > 1 ? ` · 푼 보드 <b>${solvedCount}</b> / ${S.n}` : ''}</span>`;
+
+  if (S.over) {
+    $result.hidden = false;
+    $result.innerHTML = `<strong>${S.won ? `${S.guesses.length}번 만에 다 맞혔어요` : '이번엔 실패'}</strong>
+      <span class="ans">정답 ${S.answers.map(a => `<b>${a.w}</b> ${dictLink(a.w)}`).join(' · ')}</span>
+      <div class="acts"><button type="button" class="btn" data-act="share">결과 공유</button>
+      ${S.mode === 'inf' ? '<button type="button" class="btn alt" data-act="again">한 판 더</button>' : '<button type="button" class="btn alt" data-act="toinf">무한 연습 하기</button>'}
+      <button type="button" class="ghost" data-act="stats">기록 보기</button></div>
+      ${S.mode === 'daily' ? '<span class="next" data-countdown></span>' : ''}`;
+  } else {
+    $result.hidden = true;
+    $result.innerHTML = '';
+  }
+  tickCountdown();
+}
+
+function tickCountdown() {
+  const els = document.querySelectorAll('[data-countdown]');
+  if (!els.length) { if (timer) { clearInterval(timer); timer = null; } return; }
+  const upd = () => {
+    if (S.mode === 'daily' && S.day !== todayKST()) {
+      if (!dayNotice) {
+        dayNotice = true;
+        document.querySelectorAll('[data-countdown]').forEach(e => { e.innerHTML = '새 문제가 열렸어요 <button type="button" class="ghost" data-act="newday">풀러 가기</button>'; });
+      }
+      return;
+    }
+    const t = Math.floor(msToNext() / 1000);
+    const hh = String(Math.floor(t / 3600)).padStart(2, '0'), mm = String(Math.floor(t / 60) % 60).padStart(2, '0'), ss = String(t % 60).padStart(2, '0');
+    document.querySelectorAll('[data-countdown]').forEach(e => { e.textContent = `다음 문제까지 ${hh}:${mm}:${ss}`; });
+  };
+  dayNotice = false;
+  upd();
+  if (!timer) timer = setInterval(upd, 1000);
+}
+// 자정이 지나면: 아직 손대지 않은 판은 바로 새 문제로, 끝난 판은 "풀러 가기" 버튼으로 안내
+let dayNotice = false;
+function checkDay() {
+  if (!S || S.mode !== 'daily' || S.day === todayKST()) return;
+  if (!S.over && S.guesses.length === 0 && S.cur.length === 0) { start(); toast('새 문제가 열렸어요'); }
+}
+setInterval(checkDay, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDay(); });
+
+let toastTimer;
+function toast(msg) { $toast.textContent = msg; $toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $toast.classList.remove('show'), 1800); }
+
+// ---------- 모달 ----------
+function openModal(id) { if (id === 'mStats') renderStats(); $(id).hidden = false; const f = $(id).querySelector('[data-close]'); if (f) f.focus(); }
+function closeModals() { document.querySelectorAll('.modal').forEach(m => { m.hidden = true; }); }
+function anyModal() { return [...document.querySelectorAll('.modal')].some(m => !m.hidden); }
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) closeModals(); }));
+
+// 공용 버튼 동작 (결과 패널, 기록 모달)
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'share') share();
+  else if (act === 'again') { closeModals(); newInf(); }
+  else if (act === 'toinf') { closeModals(); prefs.mode = 'inf'; save('moa-prefs', prefs); start(); }
+  else if (act === 'stats') openModal('mStats');
+  else if (act === 'newday') { closeModals(); start(); toast('새 문제가 열렸어요'); }
+});
+
+// ---------- 컴퓨터 자판 ----------
+const CODEMAP = { KeyQ:'ㅂ',KeyW:'ㅈ',KeyE:'ㄷ',KeyR:'ㄱ',KeyT:'ㅅ',KeyY:'ㅛ',KeyU:'ㅕ',KeyI:'ㅑ',KeyO:'ㅏㅣ',KeyP:'ㅓㅣ',
+  KeyA:'ㅁ',KeyS:'ㄴ',KeyD:'ㅇ',KeyF:'ㄹ',KeyG:'ㅎ',KeyH:'ㅗ',KeyJ:'ㅓ',KeyK:'ㅏ',KeyL:'ㅣ',
+  KeyZ:'ㅋ',KeyX:'ㅌ',KeyC:'ㅊ',KeyV:'ㅍ',KeyB:'ㅠ',KeyN:'ㅜ',KeyM:'ㅡ' };
+const SHIFTMAP = { KeyQ:'ㅂㅂ',KeyW:'ㅈㅈ',KeyE:'ㄷㄷ',KeyR:'ㄱㄱ',KeyT:'ㅅㅅ',KeyO:'ㅑㅣ',KeyP:'ㅕㅣ' };
+document.addEventListener('keydown', e => {
+  if (anyModal()) { if (e.key === 'Escape') closeModals(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+  if (e.key === 'Enter') { e.preventDefault(); submit(); return; }
+  if (e.key === 'Backspace') { e.preventDefault(); back(); return; }
+  const j = (e.shiftKey && SHIFTMAP[e.code]) || CODEMAP[e.code];
+  if (j) { e.preventDefault(); type(j); }
+});
+
+// ---------- 컨트롤 ----------
+document.querySelectorAll('.seg button[data-n]').forEach(b => b.addEventListener('click', () => { prefs.n = +b.dataset.n; save('moa-prefs', prefs); start(); b.blur(); }));
+document.querySelectorAll('.seg button[data-mode]').forEach(b => b.addEventListener('click', () => { prefs.mode = b.dataset.mode; save('moa-prefs', prefs); start(); b.blur(); }));
+$('strict').addEventListener('change', e => { prefs.strict = e.target.checked; prefs.strictTouched = true; save('moa-prefs', prefs); });
+$('hard').addEventListener('change', e => { prefs.hard = e.target.checked; save('moa-prefs', prefs); toast(prefs.hard ? '다음 판부터 어려운 단어도 나와요' : '다음 판부터 쉬운 단어만 나와요'); render(); });
+$('newgame').addEventListener('click', e => { newInf(); e.currentTarget.blur(); });
+$('helpBtn').addEventListener('click', () => openModal('mHelp'));
+$('statsBtn').addEventListener('click', () => openModal('mStats'));
+
+buildKeyboard();
+start();
+loadExtraDict();
+try { if (!localStorage.getItem('moa-seen')) { localStorage.setItem('moa-seen', '1'); openModal('mHelp'); } } catch (e) {}
+})();
+</script>
