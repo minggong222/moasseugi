@@ -178,6 +178,8 @@ main { flex: 1; display: flex; justify-content: center; align-items: flex-start;
 @media (max-width: 520px) { .tag { display: none; } h1 { font-size: 1.5rem; } }
 @media (prefers-reduced-motion: reduce) { .tile.flip, .row.shake, .board.solved.pop { animation: none; } .toast { transition: none; } }
 </style>
+<!-- 방문 통계: GoatCounter (쿠키 없음). 대시보드 https://moasseugi.goatcounter.com -->
+<script data-goatcounter="https://moasseugi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 
@@ -233,7 +235,7 @@ main { flex: 1; display: flex; justify-content: center; align-items: flex-start;
     <h3>모드</h3>
     <p><b>오늘의 문제</b>는 모두에게 같은 단어가 나오고 자정(한국 시간)에 바뀌어요. 다 풀면 결과를 공유해서 친구와 겨뤄 보세요. <b>무한 연습</b>은 원할 때마다 새 단어가 나와요.</p>
     <p class="small">컴퓨터 자판은 한/영 상관없이 두벌식 자리로 입력돼요. Shift+ㄱ은 ㄱㄱ, ㅐ 자리는 ㅏㅣ로 들어가요.</p>
-    <p class="small">"사전 단어만"을 끄면 한글로 조합되기만 하면 어떤 추측이든 받아요. 사전 단어 목록 일부는 <a href="https://github.com/spellcheck-ko/hunspell-dict-ko" target="_blank" rel="noopener">hunspell-dict-ko</a>(GPL-3.0, 국립국어원 사전 데이터 포함)에서 가져왔어요. 뜻풀이 링크는 국립국어원 표준국어대사전으로 연결돼요.</p>
+    <p class="small">"사전 단어만"을 끄면 한글로 조합되기만 하면 어떤 추측이든 받아요. 사전 단어 목록 일부는 <a href="https://github.com/spellcheck-ko/hunspell-dict-ko" target="_blank" rel="noopener">hunspell-dict-ko</a>(GPL-3.0, 국립국어원 사전 데이터 포함)에서 가져왔어요. 뜻풀이 링크는 국립국어원 표준국어대사전으로 연결돼요. 방문 통계는 쿠키 없이 GoatCounter로 집계해요.</p>
     <div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="btn" data-close>시작하기</button></div>
   </div>
 </div>
@@ -704,7 +706,10 @@ function submit() {
   S.cur = [];
   revealRow = S.guesses.length - 1;
   const newly = S.solvedAt.filter((x, b) => x >= 0 && before[b] < 0).length;
-  if (S.over && !S.recorded) { record(); S.recorded = true; }
+  if (S.over && !S.recorded) {
+    record(); S.recorded = true;
+    track(`finish-${S.mode}-${S.n}-${S.won ? 'win' : 'lose'}`, `게임 끝: ${S.mode === 'daily' ? '오늘의 문제' : '무한 연습'} 보드 ${S.n}개 ${S.won ? '성공' : '실패'}`);
+  }
   persist();
   // 타일이 다 뒤집힐 때까지 자판 색은 이전 상태로 두고 입력도 막아요.
   if (FLIP_MS) { busy = true; keyLag = true; }
@@ -810,7 +815,12 @@ function shareText() {
 }
 // 폰에서는 기본 공유창(카톡 등)을 띄우고, 컴퓨터나 공유창이 없는 환경에서는 클립보드에 복사
 function isTouchDevice() { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
+// GoatCounter 이벤트 기록. 스크립트가 막혀 있거나 아직 안 불렸으면 조용히 넘어감.
+function track(path, title) {
+  try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path, title, event: true }); } catch (e) {}
+}
 function share() {
+  track(`share-${S.mode}-${S.n}`, `결과 공유: ${S.mode === 'daily' ? '오늘의 문제' : '무한 연습'} 보드 ${S.n}개`);
   const t = shareText();
   const fallback = () => { const ta = document.getElementById('shareText'); ta.value = t; openModal('mShare'); ta.focus(); ta.select(); };
   const copy = () => {
