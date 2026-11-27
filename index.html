@@ -8,6 +8,18 @@
 <meta name="description" content="꼬들을 좋아한다면 이것도 해 보세요. 하루 한 문제가 아쉬웠다면 무한 연습으로, 더 어렵게 하고 싶다면 보드 4개까지 동시에. 매일 새 문제와 결과 공유도 있어요.">
 <meta property="og:title" content="모아쓰기 - 꼬들처럼, 하지만 무한으로">
 <meta property="og:description" content="하루 한 문제가 아쉬웠다면 무한 연습으로, 더 어렵게 하고 싶다면 보드 4개까지 동시에. 매일 새 문제와 결과 공유도 있어요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="모아쓰기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://minggong222.github.io/moasseugi/">
+<meta property="og:image" content="https://minggong222.github.io/moasseugi/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="모아쓰기 - 꼬들처럼, 하지만 무한으로. 자모 타일과 보드 4개 그림">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://minggong222.github.io/moasseugi/og.png">
+<link rel="canonical" href="https://minggong222.github.io/moasseugi/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2311151c'/%3E%3Crect x='8' y='8' width='22' height='22' rx='3' fill='%232a9d7f'/%3E%3Crect x='34' y='8' width='22' height='22' rx='3' fill='%23c9921a'/%3E%3Crect x='8' y='34' width='22' height='22' rx='3' fill='%234a5262'/%3E%3Crect x='34' y='34' width='22' height='22' rx='3' fill='%23e0714f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
@@ -782,12 +794,24 @@ function shareText() {
   lines.push('', '#모아쓰기' + (url ? ' ' + url : ''));
   return lines.join('\n');
 }
+// 폰에서는 기본 공유창(카톡 등)을 띄우고, 컴퓨터나 공유창이 없는 환경에서는 클립보드에 복사
+function isTouchDevice() { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
 function share() {
   const t = shareText();
   const fallback = () => { const ta = document.getElementById('shareText'); ta.value = t; openModal('mShare'); ta.focus(); ta.select(); };
-  try {
-    navigator.clipboard.writeText(t).then(() => toast('결과를 복사했어요. 친구에게 붙여넣어 보세요'), fallback);
-  } catch (e) { fallback(); }
+  const copy = () => {
+    try {
+      navigator.clipboard.writeText(t).then(() => toast('결과를 복사했어요. 친구에게 붙여넣어 보세요'), fallback);
+    } catch (e) { fallback(); }
+  };
+  if (isTouchDevice() && typeof navigator.share === 'function') {
+    let p;
+    try { p = navigator.share({ text: t }); } catch (e) { copy(); return; }
+    // 사용자가 공유창을 닫은 경우(AbortError)는 그냥 두고, 그 밖의 실패는 복사로 대신함
+    Promise.resolve(p).catch(err => { if (!err || err.name !== 'AbortError') copy(); });
+    return;
+  }
+  copy();
 }
 
 // ---------- 그리기 ----------
