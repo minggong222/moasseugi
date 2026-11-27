@@ -775,23 +775,37 @@ function renderStats() {
 }
 
 // ---------- 공유 ----------
+// 공유 문구 예시 (보드 4개)
+//   모아쓰기 #1 · 보드 4개
+//   🎉 10/12
+//
+//   7️⃣ 5️⃣
+//   9️⃣ 🔟
+//
+//   https://minggong222.github.io/moasseugi/
+function numEmoji(n) {
+  if (n === 10) return '🔟';
+  return String(n).split('').map(d => d + '️⃣').join('');
+}
 function shareText() {
   const E = { g: '🟢', y: '🟡', b: '⚪' };
-  const head = S.mode === 'daily' ? `모아쓰기 #${dayNo(S.day)} · 보드 ${S.n}개` : `모아쓰기 연습 · 보드 ${S.n}개`;
-  const lines = [head, `${S.won ? S.guesses.length : 'X'}/${S.max}`];
+  const name = S.mode === 'daily' ? `모아쓰기 #${dayNo(S.day)}` : '모아쓰기 무한 연습';
+  const head = S.n === 1 ? name : `${name} · 보드 ${S.n}개`;
+  const solved = S.solvedAt.filter(x => x >= 0).length;
+  const result = S.won
+    ? `🎉 ${S.guesses.length}/${S.max}`
+    : `😵 X/${S.max}` + (S.n > 1 ? ` (${solved}/${S.n} 보드)` : '');
+  const lines = [head, result, ''];
   if (S.n === 1) {
-    lines.push('', ...S.guesses.map(g => score(g, S.answers[0].j).map(c => E[c]).join('')));
+    lines.push(...S.guesses.map(g => score(g, S.answers[0].j).map(c => E[c]).join('')));
   } else {
-    lines.push('');
-    S.answers.forEach((a, b) => {
-      const at = S.solvedAt[b];
-      const last = at >= 0 ? S.guesses[at] : S.guesses[S.guesses.length - 1];
-      const mini = at >= 0 ? '🟢🟢🟢🟢🟢🟢' : score(last, a.j).map(c => E[c]).join('');
-      lines.push(`${b + 1}번 ${mini} ${at >= 0 ? (at + 1) + '번' : '실패'}`);
-    });
+    // 보드마다 맞힌 횟수를 숫자 이모지로, 못 맞힌 보드는 빨간 칸으로. 게임 화면과 같은 배치(2개·3개는 한 줄, 4개는 2×2)
+    const cells = S.solvedAt.map(at => (at >= 0 ? numEmoji(at + 1) : '🟥'));
+    const perRow = S.n === 4 ? 2 : S.n;
+    for (let i = 0; i < cells.length; i += perRow) lines.push(cells.slice(i, i + perRow).join(' '));
   }
   const url = SITE_URL || (/^https?:/.test(location.protocol) && !/claude\.ai|claudeusercontent|localhost/.test(location.host) ? location.origin + location.pathname : '');
-  lines.push('', '#모아쓰기' + (url ? ' ' + url : ''));
+  if (url) lines.push('', url);
   return lines.join('\n');
 }
 // 폰에서는 기본 공유창(카톡 등)을 띄우고, 컴퓨터나 공유창이 없는 환경에서는 클립보드에 복사
