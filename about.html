@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>모아쓰기 소개와 플레이 방법 - 한글 자모 단어 퍼즐</title>
+<meta name="description" content="모아쓰기는 자모 6칸으로 된 한글 단어를 맞히는 퍼즐이에요. 자모 나누는 법, 칸 색깔 읽는 법, 보드 여러 개 동시에 풀기, 오늘의 문제와 무한 연습, 잘 푸는 요령을 정리했어요.">
+<meta property="og:title" content="모아쓰기 소개와 플레이 방법">
+<meta property="og:description" content="자모 6칸 한글 단어 퍼즐 모아쓰기의 규칙과 요령.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="모아쓰기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://moasseugi.com/about.html">
+<meta property="og:image" content="https://moasseugi.com/og.png">
+<link rel="canonical" href="https://moasseugi.com/about.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2311151c'/%3E%3Crect x='8' y='8' width='22' height='22' rx='3' fill='%232a9d7f'/%3E%3Crect x='34' y='8' width='22' height='22' rx='3' fill='%23c9921a'/%3E%3Crect x='8' y='34' width='22' height='22' rx='3' fill='%234a5262'/%3E%3Crect x='34' y='34' width='22' height='22' rx='3' fill='%23e0714f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #edf0f4; --paper: #f8f9fb; --ink: #1b2433; --muted: #5f6b7d; --line: #c9d0db;
+  --grid: #d65a3a; --hit: #1f8a6e; --near: #d39a17; --miss: #7b8495; --on-state: #ffffff;
+  --font-display: "Black Han Sans", "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --paper: #181e28; --ink: #e6eaf1; --muted: #98a2b3; --line: #2e3746;
+    --grid: #e0714f; --hit: #2a9d7f; --near: #c9921a; --miss: #4a5262; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --paper: #181e28; --ink: #e6eaf1; --muted: #98a2b3; --line: #2e3746;
+  --grid: #e0714f; --hit: #2a9d7f; --near: #c9921a; --miss: #4a5262; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { touch-action: manipulation; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.75 var(--font-body);
+  -webkit-text-size-adjust: 100%;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.page { max-width: 720px; margin: 0 auto; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0 18px; }
+.logo { font-family: var(--font-display); font-size: 1.6rem; color: var(--ink); text-decoration: none; line-height: 1; }
+.logo span { color: var(--grid); }
+.play { font: 700 0.9rem var(--font-body); background: var(--grid); color: #fff; border-radius: 8px; padding: 8px 14px; text-decoration: none; white-space: nowrap; }
+article { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 24px 22px; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; line-height: 1.25; margin: 0 0 8px; }
+.lead { color: var(--muted); margin: 0 0 8px; }
+h2 { font-size: 1.15rem; margin: 32px 0 8px; padding-top: 4px; border-top: 1px solid var(--line); padding-top: 22px; }
+h3 { font-size: 0.98rem; margin: 20px 0 6px; }
+p, li { margin: 8px 0; }
+ul, ol { padding-left: 1.3em; }
+a { color: var(--grid); text-underline-offset: 2px; }
+code, .jamo { font-family: var(--font-body); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.92rem; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 700; font-size: 0.82rem; }
+.row { display: flex; gap: 5px; margin: 12px 0 4px; }
+.tile { width: 38px; height: 38px; display: grid; place-items: center; font-weight: 700; font-size: 1.1rem; border: 1px solid color-mix(in srgb, var(--grid) 45%, transparent); background: var(--paper); border-radius: 2px; }
+.tile.g { background: var(--hit); border-color: var(--hit); color: var(--on-state); }
+.tile.y { background: var(--near); border-color: var(--near); color: var(--on-state); }
+.tile.b { background: var(--miss); border-color: var(--miss); color: var(--on-state); }
+.cap { font-size: 0.88rem; color: var(--muted); margin-top: 2px; }
+.faq dt { font-weight: 700; margin-top: 16px; }
+.faq dd { margin: 4px 0 0; }
+footer { text-align: center; font-size: 0.82rem; color: var(--muted); padding: 22px 0 4px; }
+footer a { color: var(--muted); }
+footer .sep { margin: 0 6px; }
+@media (max-width: 480px) { article { padding: 20px 16px; } h1 { font-size: 1.6rem; } .tile { width: 34px; height: 34px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <a class="logo" href="./">모아<span>쓰기</span></a>
+    <a class="play" href="./">게임 하러 가기</a>
+  </div>
+
+  <article>
+    <h1>모아쓰기 소개와 플레이 방법</h1>
+    <p class="lead">자모를 모아 맞히는 한글 단어 퍼즐. 하루 한 문제로는 아쉬운 사람을 위해 무한 연습과 보드 여러 개 동시 풀기를 넣었어요.</p>
+
+    <h2>모아쓰기는 어떤 게임인가요?</h2>
+    <p>정답은 <b>자모 6칸</b>으로 된 한글 단어예요. 단어를 추측해서 넣으면 칸마다 색이 바뀌면서 그 자모가 정답에 있는지, 자리까지 맞는지 알려 줘요. 이 힌트를 모아 정해진 기회 안에 정답을 맞히면 이겨요.</p>
+    <p>한글은 자음과 모음을 모아 한 글자를 만드는 <b>모아쓰기</b> 문자예요. 게임 이름도 여기서 왔어요. 글자 단위가 아니라 자모 단위로 맞히기 때문에, 받침 하나, 모음 하나가 모두 단서가 돼요.</p>
+
+    <h2>자모 6칸으로 나누는 법</h2>
+    <p>쌍자음, 겹받침, 겹모음은 모두 <b>기본 자모로 풀어서</b> 세요. 그래서 글자 수가 아니라 풀어 쓴 자모 수가 6개인 단어가 정답이 돼요.</p>
+    <table>
+      <thead><tr><th>이렇게 생긴 자모는</th><th>이렇게 나눠요</th></tr></thead>
+      <tbody>
+        <tr><td><span class="jamo">ㄲ</span> <span class="jamo">ㄸ</span> <span class="jamo">ㅃ</span> <span class="jamo">ㅆ</span> <span class="jamo">ㅉ</span></td><td>같은 자음 두 개. 예) ㄲ → ㄱㄱ</td></tr>
+        <tr><td><span class="jamo">ㅐ</span> <span class="jamo">ㅔ</span></td><td>ㅐ → ㅏㅣ, ㅔ → ㅓㅣ</td></tr>
+        <tr><td><span class="jamo">ㅘ</span> <span class="jamo">ㅝ</span> <span class="jamo">ㅢ</span></td><td>ㅘ → ㅗㅏ, ㅝ → ㅜㅓ, ㅢ → ㅡㅣ</td></tr>
+        <tr><td><span class="jamo">ㅙ</span> <span class="jamo">ㅞ</span></td><td>ㅙ → ㅗㅏㅣ, ㅞ → ㅜㅓㅣ</td></tr>
+        <tr><td><span class="jamo">ㄳ</span> <span class="jamo">ㄺ</span> 같은 겹받침</td><td>두 자음으로. 예) ㄺ → ㄹㄱ</td></tr>
+      </tbody>
+    </table>
+    <p>예를 들어 <b>한글</b>은 ㅎㅏㄴㄱㅡㄹ로 6칸, <b>대학</b>은 ㄷㅏㅣㅎㅏㄱ으로 6칸이에요. 두 글자처럼 보여도 자모로 풀면 6칸이 되는 단어가 많고, 세 글자 단어도 받침이 없으면 6칸이 돼요(예: 바나나 = ㅂㅏㄴㅏㄴㅏ).</p>
+
+    <h2>칸 색깔 읽는 법</h2>
+    <div class="row" aria-hidden="true"><div class="tile g">ㅎ</div><div class="tile">ㅏ</div><div class="tile">ㄴ</div><div class="tile">ㄱ</div><div class="tile">ㅡ</div><div class="tile">ㄹ</div></div>
+    <p class="cap"><b>초록</b>: ㅎ은 정답에 있고 자리도 맞아요.</p>
+    <div class="row" aria-hidden="true"><div class="tile">ㅅ</div><div class="tile">ㅏ</div><div class="tile y">ㄹ</div><div class="tile">ㅏ</div><div class="tile">ㅁ</div><div class="tile">ㅣ</div></div>
+    <p class="cap"><b>노랑</b>: ㄹ은 정답에 있지만 다른 자리에 있어요.</p>
+    <div class="row" aria-hidden="true"><div class="tile">ㄱ</div><div class="tile">ㅗ</div><div class="tile">ㅇ</div><div class="tile b">ㅂ</div><div class="tile">ㅜ</div><div class="tile">ㄱ</div></div>
+    <p class="cap"><b>회색</b>: ㅂ은 정답에 없어요.</p>
+    <p>같은 자모가 두 번 들어간 추측을 했는데 정답에는 한 번만 있다면, 하나만 초록이나 노랑으로 표시되고 나머지는 회색이 돼요. 아래 자판에도 색이 남아서, 이미 써 본 자모를 한눈에 볼 수 있어요.</p>
+
+    <h2>보드 여러 개 동시에 풀기</h2>
+    <p>보드 수를 2~4개로 고르면 정답이 서로 다른 보드가 여러 개 나오고, <b>한 번 친 추측이 모든 보드에 동시에</b> 들어가요. 보드가 많을수록 기회도 늘어나요.</p>
+    <table>
+      <thead><tr><th>보드 수</th><th>기회</th></tr></thead>
+      <tbody><tr><td>1개</td><td>6번</td></tr><tr><td>2개</td><td>8번</td></tr><tr><td>3개</td><td>10번</td></tr><tr><td>4개</td><td>12번</td></tr></tbody>
+    </table>
+    <p>자판 키는 보드 수만큼 칸이 나뉘어서, 각 보드에서 그 자모가 어떤 색인지 따로 보여 줘요. 한 보드를 맞히면 그 보드는 멈추고, 나머지 보드는 계속 풀면 돼요.</p>
+
+    <h2>오늘의 문제와 무한 연습</h2>
+    <ul>
+      <li><b>오늘의 문제</b>: 모든 사람에게 같은 단어가 나오고 한국 시간 자정에 바뀌어요. 다 풀면 정답을 드러내지 않는 색칸 모양으로 결과를 공유할 수 있어서 친구와 겨루기 좋아요. 연속으로 푼 날 수도 기록돼요.</li>
+      <li><b>무한 연습</b>: 원할 때마다 새 단어가 나와요. 기다리지 않고 계속 연습하고 싶을 때 쓰세요.</li>
+      <li><b>사전 단어만</b>: 켜 두면 사전에 있는 단어만 추측으로 받아요. 끄면 한글로 조합되기만 하면 어떤 추측이든 받아요.</li>
+      <li><b>어려운 단어 포함</b>: 켜면 덜 익숙한 단어도 정답으로 나와요.</li>
+    </ul>
+
+    <h2>잘 푸는 요령</h2>
+    <ol>
+      <li><b>첫 추측은 흔한 자모를 많이 넣기.</b> ㅇ, ㄴ, ㄱ, ㄹ, ㅅ 같은 자음과 ㅏ, ㅣ, ㅗ 같은 모음이 고루 들어간 단어로 시작하면 정보를 많이 얻어요.</li>
+      <li><b>모음 자리를 먼저 잡기.</b> 한글은 자음과 모음이 번갈아 나오는 경우가 많아서, 모음 위치가 보이면 단어 모양이 빠르게 좁혀져요.</li>
+      <li><b>ㅐ, ㅔ는 두 칸이라는 걸 기억하기.</b> ㅏ와 ㅣ가 나란히 노랑이면 ㅐ가 숨어 있을 수 있어요.</li>
+      <li><b>받침을 의심하기.</b> 자음이 두 개 연달아 맞으면 앞 자음은 받침, 뒤 자음은 다음 글자의 첫소리일 가능성이 커요.</li>
+      <li><b>보드가 여러 개일 땐 공통 정보를 노리기.</b> 한 보드만 맞히려고 하기보다, 여러 보드에 동시에 힌트가 되는 단어를 넣는 편이 기회를 아껴요.</li>
+    </ol>
+
+    <h2>자주 묻는 질문</h2>
+    <dl class="faq">
+      <dt>기록은 어디에 저장되나요?</dt>
+      <dd>지금 쓰는 브라우저 안에만 저장돼요. 회원가입이 없어서, 브라우저 데이터를 지우거나 다른 기기에서 열면 기록이 이어지지 않아요.</dd>
+      <dt>컴퓨터 자판으로도 할 수 있나요?</dt>
+      <dd>네. 한/영 상태와 상관없이 두벌식 자리로 입력돼요. Shift+ㄱ은 ㄱㄱ, ㅐ 자리는 ㅏㅣ로 들어가요. Enter로 제출, Backspace로 지워요.</dd>
+      <dt>정답 단어는 어디서 왔나요?</dt>
+      <dd>사전 단어 목록 일부는 <a href="https://github.com/spellcheck-ko/hunspell-dict-ko" target="_blank" rel="noopener">hunspell-dict-ko</a>(GPL-3.0, 국립국어원 사전 데이터 포함)에서 가져왔어요. 결과 화면의 뜻풀이 링크는 국립국어원 표준국어대사전으로 연결돼요.</dd>
+      <dt>이상한 단어가 정답으로 나왔어요.</dt>
+      <dd>아래 문의하기로 알려 주시면 단어 목록에서 고칠게요.</dd>
+    </dl>
+
+    <h2>문의하기</h2>
+    <p>버그 제보, 단어 신고, 제안은 <a href="https://github.com/minggong222/moasseugi/issues" target="_blank" rel="noopener">GitHub 이슈</a>로 남겨 주세요.</p>
+  </article>
+
+  <footer>
+    <a href="./">게임</a><span class="sep">·</span><a href="about.html">소개</a><span class="sep">·</span><a href="privacy.html">개인정보처리방침</a><span class="sep">·</span><a href="https://github.com/minggong222/moasseugi/issues" target="_blank" rel="noopener">문의</a>
+  </footer>
+</div>
+</body>
+</html>

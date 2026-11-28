@@ -59,6 +59,9 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
+/* 모바일에서 키를 빠르게 연타할 때 더블탭 확대 방지. 두 손가락 확대(핀치)는 그대로 둔다 */
+html, button, .key, .kb, .tile, .board { touch-action: manipulation; }
+.kb { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 body {
   margin: 0; font-size: 14px; -webkit-text-size-adjust: 100%;
@@ -176,6 +179,7 @@ main { flex: 1; display: flex; justify-content: center; align-items: flex-start;
 .dist .dr.fail .bar2 { background: var(--grid); }
 .sheet textarea { width: 100%; min-height: 160px; font: 0.9rem/1.5 var(--font-body); background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 10px; resize: vertical; }
 .small { font-size: 0.8rem; color: var(--muted); }
+.links a { color: var(--muted); text-underline-offset: 2px; }
 @media (max-width: 520px) { .tag { display: none; } h1 { font-size: 1.5rem; } }
 @media (prefers-reduced-motion: reduce) { .tile.flip, .row.shake, .board.solved.pop { animation: none; } .toast { transition: none; } }
 </style>
@@ -237,7 +241,10 @@ main { flex: 1; display: flex; justify-content: center; align-items: flex-start;
     <p><b>오늘의 문제</b>는 모두에게 같은 단어가 나오고 자정(한국 시간)에 바뀌어요. 다 풀면 결과를 공유해서 친구와 겨뤄 보세요. <b>무한 연습</b>은 원할 때마다 새 단어가 나와요.</p>
     <p class="small">컴퓨터 자판은 한/영 상관없이 두벌식 자리로 입력돼요. Shift+ㄱ은 ㄱㄱ, ㅐ 자리는 ㅏㅣ로 들어가요.</p>
     <p class="small">"사전 단어만"을 끄면 한글로 조합되기만 하면 어떤 추측이든 받아요. 사전 단어 목록 일부는 <a href="https://github.com/spellcheck-ko/hunspell-dict-ko" target="_blank" rel="noopener">hunspell-dict-ko</a>(GPL-3.0, 국립국어원 사전 데이터 포함)에서 가져왔어요. 뜻풀이 링크는 국립국어원 표준국어대사전으로 연결돼요. 방문 통계는 쿠키 없이 GoatCounter로 집계해요.</p>
-    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="btn" data-close>시작하기</button></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px">
+      <nav class="small links" aria-label="사이트 안내"><a href="about.html">소개·요령</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="https://github.com/minggong222/moasseugi/issues" target="_blank" rel="noopener">문의</a></nav>
+      <button type="button" class="btn" data-close>시작하기</button>
+    </div>
   </div>
 </div>
 

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>개인정보처리방침 - 모아쓰기</title>
+<meta name="description" content="모아쓰기는 회원가입 없이 즐기는 게임이에요. 기기에 저장되는 정보, 쿠키 없는 방문 통계, 이용하는 외부 서비스를 안내합니다.">
+<meta property="og:title" content="개인정보처리방침 - 모아쓰기">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="모아쓰기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://moasseugi.com/privacy.html">
+<meta property="og:image" content="https://moasseugi.com/og.png">
+<link rel="canonical" href="https://moasseugi.com/privacy.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2311151c'/%3E%3Crect x='8' y='8' width='22' height='22' rx='3' fill='%232a9d7f'/%3E%3Crect x='34' y='8' width='22' height='22' rx='3' fill='%23c9921a'/%3E%3Crect x='8' y='34' width='22' height='22' rx='3' fill='%234a5262'/%3E%3Crect x='34' y='34' width='22' height='22' rx='3' fill='%23e0714f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #edf0f4; --paper: #f8f9fb; --ink: #1b2433; --muted: #5f6b7d; --line: #c9d0db; --grid: #d65a3a;
+  --font-display: "Black Han Sans", "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #11151c; --paper: #181e28; --ink: #e6eaf1; --muted: #98a2b3; --line: #2e3746; --grid: #e0714f; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #11151c; --paper: #181e28; --ink: #e6eaf1; --muted: #98a2b3; --line: #2e3746; --grid: #e0714f; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { touch-action: manipulation; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.75 var(--font-body);
+  -webkit-text-size-adjust: 100%;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.page { max-width: 720px; margin: 0 auto; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0 18px; }
+.logo { font-family: var(--font-display); font-size: 1.6rem; color: var(--ink); text-decoration: none; line-height: 1; }
+.logo span { color: var(--grid); }
+.play { font: 700 0.9rem var(--font-body); background: var(--grid); color: #fff; border-radius: 8px; padding: 8px 14px; text-decoration: none; white-space: nowrap; }
+article { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 24px 22px; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; line-height: 1.25; margin: 0 0 8px; }
+.lead { color: var(--muted); margin: 0; }
+.date { font-size: 0.85rem; color: var(--muted); margin: 6px 0 0; }
+h2 { font-size: 1.08rem; margin: 28px 0 8px; border-top: 1px solid var(--line); padding-top: 20px; }
+p, li { margin: 8px 0; }
+ul { padding-left: 1.3em; }
+a { color: var(--grid); text-underline-offset: 2px; }
+code { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: 0.88em; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9rem; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 700; font-size: 0.8rem; }
+.tw { overflow-x: auto; }
+footer { text-align: center; font-size: 0.82rem; color: var(--muted); padding: 22px 0 4px; }
+footer a { color: var(--muted); }
+footer .sep { margin: 0 6px; }
+@media (max-width: 480px) { article { padding: 20px 16px; } h1 { font-size: 1.6rem; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <a class="logo" href="./">모아<span>쓰기</span></a>
+    <a class="play" href="./">게임 하러 가기</a>
+  </div>
+
+  <article>
+    <h1>개인정보처리방침</h1>
+    <p class="lead">모아쓰기(moasseugi.com, 이하 "사이트")는 회원가입 없이 이용하는 게임이며, 이용자를 알아볼 수 있는 개인정보를 직접 수집하지 않아요. 이 방침은 사이트를 이용할 때 어떤 정보가 어디에 저장되고 어떤 외부 서비스를 거치는지 안내합니다.</p>
+    <p class="date">시행일: 2026년 11월 28일</p>
+
+    <h2>1. 직접 수집하는 개인정보</h2>
+    <p>사이트는 이름, 이메일, 전화번호, 계정 같은 개인정보를 입력받거나 서버에 저장하지 않아요. 회원가입과 로그인 기능도 없습니다.</p>
+
+    <h2>2. 이용자 기기에 저장되는 정보</h2>
+    <p>게임을 이어서 할 수 있도록 다음 정보를 이용자 브라우저의 저장소(<code>localStorage</code>)에만 저장해요. 이 정보는 사이트 운영자에게 전송되지 않습니다.</p>
+    <ul>
+      <li>설정: 모드, 보드 수, "사전 단어만", "어려운 단어 포함" 선택값</li>
+      <li>진행 상황: 풀고 있는 문제의 추측 내역</li>
+      <li>기록: 플레이 수, 승리 수, 연속 기록, 시도 횟수 분포</li>
+      <li>도움말을 한 번 봤는지 여부</li>
+    </ul>
+    <p>브라우저 설정에서 사이트 데이터를 삭제하면 이 정보는 모두 지워져요.</p>
+
+    <h2>3. 방문 통계</h2>
+    <p>사이트 개선을 위해 <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>로 방문 통계를 집계해요. GoatCounter는 <b>쿠키를 사용하지 않으며</b>, 개인을 식별할 수 없는 형태로 다음 내용만 집계합니다.</p>
+    <ul>
+      <li>페이지 조회 수, 유입 경로(어느 사이트에서 왔는지), 브라우저와 운영체제 종류, 화면 크기, 국가</li>
+      <li>"결과 공유" 버튼 사용, 게임 종료 같은 이벤트 횟수</li>
+    </ul>
+    <p>GoatCounter는 IP 주소를 저장하지 않아요. 자세한 내용은 <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter 개인정보 안내</a>에서 볼 수 있어요.</p>
+
+    <h2>4. 쿠키</h2>
+    <p>사이트 자체는 쿠키를 사용하지 않아요. 광고를 도입하면 광고 제공자가 쿠키를 쓸 수 있고, 그때는 이 방침을 먼저 고쳐서 알려 드릴게요(아래 6번).</p>
+
+    <h2>5. 사이트가 이용하는 외부 서비스</h2>
+    <p>사이트를 화면에 띄우는 과정에서 아래 서비스로 요청이 가요. 이때 각 서비스에 이용자의 IP 주소와 브라우저 정보가 전달될 수 있으며, 각 서비스의 개인정보 정책이 적용돼요.</p>
+    <div class="tw">
+    <table>
+      <thead><tr><th>서비스</th><th>용도</th><th>정책</th></tr></thead>
+      <tbody>
+        <tr><td>GitHub Pages</td><td>사이트 호스팅</td><td><a href="https://docs.github.com/ko/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub 개인정보처리방침</a></td></tr>
+        <tr><td>Google Fonts</td><td>글꼴 불러오기</td><td><a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">Google 개인정보처리방침</a></td></tr>
+        <tr><td>GoatCounter</td><td>방문 통계(3번)</td><td><a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter 개인정보 안내</a></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>결과 화면의 뜻풀이 링크를 누르면 국립국어원 표준국어대사전 사이트로 이동하며, 그 이후에는 해당 사이트의 정책이 적용돼요.</p>
+
+    <h2>6. 광고</h2>
+    <p>현재 사이트에는 광고가 없어요. 앞으로 Google 애드센스나 카카오 애드핏 같은 광고를 붙이게 되면, 광고 제공자와 그들이 쿠키로 수집하는 정보, 맞춤 광고를 끄는 방법을 이 방침에 추가한 뒤 적용할게요.</p>
+
+    <h2>7. 아동의 개인정보</h2>
+    <p>사이트는 누구의 개인정보도 직접 수집하지 않으므로 만 14세 미만 아동의 개인정보도 수집하지 않아요.</p>
+
+    <h2>8. 방침의 변경</h2>
+    <p>이 방침이 바뀌면 이 페이지에 바뀐 내용과 시행일을 고쳐서 알려 드려요.</p>
+
+    <h2>9. 문의</h2>
+    <p>개인정보와 관련한 문의는 <a href="https://github.com/minggong222/moasseugi/issues" target="_blank" rel="noopener">GitHub 이슈</a>로 남겨 주세요.</p>
+  </article>
+
+  <footer>
+    <a href="./">게임</a><span class="sep">·</span><a href="about.html">소개</a><span class="sep">·</span><a href="privacy.html">개인정보처리방침</a><span class="sep">·</span><a href="https://github.com/minggong222/moasseugi/issues" target="_blank" rel="noopener">문의</a>
+  </footer>
+</div>
+</body>
+</html>
