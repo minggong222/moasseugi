@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://moasseugi.com/sitemap.xml
