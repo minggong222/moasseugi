@@ -788,18 +788,20 @@ function renderStats() {
 }
 
 // ---------- 공유 ----------
-// 공유 문구 예시 (보드 4개)
-//   모아쓰기 #1 · 보드 4개
-//   🎉 10/12
+// 공유 문구 예시 (보드 2개). 보드가 여러 개면 보드마다 색칸을 세로로 쌓는다
+// (가로로 나란히 두면 한 줄이 13칸이 넘어 카톡 말풍선에서 줄이 깨지기 때문)
+//   모아쓰기 #1 · 보드 2개
+//   🎉 7/8
 //
-//   7️⃣ 5️⃣
-//   9️⃣ 🔟
+//   1번 · 4번째
+//   ⚪⚪🟡⚪⚪⚪
+//   ...
+//   🟢🟢🟢🟢🟢🟢
+//
+//   2번 · 7번째
+//   ...
 //
 //   https://moasseugi.com/
-function numEmoji(n) {
-  if (n === 10) return '🔟';
-  return String(n).split('').map(d => d + '️⃣').join('');
-}
 function shareText() {
   const E = { g: '🟢', y: '🟡', b: '⚪' };
   const name = S.mode === 'daily' ? `모아쓰기 #${dayNo(S.day)}` : '모아쓰기 무한 연습';
@@ -808,14 +810,17 @@ function shareText() {
   const result = S.won
     ? `🎉 ${S.guesses.length}/${S.max}`
     : `😵 X/${S.max}` + (S.n > 1 ? ` (${solved}/${S.n} 보드)` : '');
-  const lines = [head, result, ''];
-  if (S.n === 1) {
-    lines.push(...S.guesses.map(g => score(g, S.answers[0].j).map(c => E[c]).join('')));
-  } else {
-    // 보드마다 맞힌 횟수를 숫자 이모지로, 못 맞힌 보드는 빨간 칸으로. 게임 화면과 같은 배치(2개·3개는 한 줄, 4개는 2×2)
-    const cells = S.solvedAt.map(at => (at >= 0 ? numEmoji(at + 1) : '🟥'));
-    const perRow = S.n === 4 ? 2 : S.n;
-    for (let i = 0; i < cells.length; i += perRow) lines.push(cells.slice(i, i + perRow).join(' '));
+  const lines = [head, result];
+  // 보드 하나의 색칸 줄들. 맞힌 보드는 맞힌 줄까지만 (게임 화면에서도 그 뒤는 비어 있음)
+  const grid = b => {
+    const at = S.solvedAt[b];
+    const upto = at >= 0 ? at + 1 : S.guesses.length;
+    return S.guesses.slice(0, upto).map(g => score(g, S.answers[b].j).map(c => E[c]).join(''));
+  };
+  for (let b = 0; b < S.n; b++) {
+    lines.push('');
+    if (S.n > 1) lines.push(`${b + 1}번 · ${S.solvedAt[b] >= 0 ? `${S.solvedAt[b] + 1}번째` : '못 맞힘'}`);
+    lines.push(...grid(b));
   }
   const url = SITE_URL || (/^https?:/.test(location.protocol) && !/claude\.ai|claudeusercontent|localhost/.test(location.host) ? location.origin + location.pathname : '');
   if (url) lines.push('', url);
