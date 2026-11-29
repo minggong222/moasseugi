@@ -97,6 +97,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.75rem; letter-spacing: 0.02em; line-height: 1; white-space: nowrap; }
 h1 span { color: var(--grid); }
+h1 a { color: inherit; text-decoration: none; }
 .tag { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hbtns { display: flex; gap: 6px; flex-shrink: 0; }
 .ghost {
@@ -265,6 +266,31 @@ body.vs-on .bar, body.vs-on .status, body.vs-on .result, body.vs-on .opps, body.
 .vp-ans { font-size: 0.9rem; color: var(--muted); margin: 12px 0 0; text-align: center; }
 .vp-ans b { color: var(--ink); letter-spacing: 0.06em; }
 @media (max-width: 480px) { .vp-title { font-size: 1.7rem; } .vp-code span { width: 44px; height: 52px; font-size: 1.6rem; } .vp-codebox .acts { margin-left: 0; width: 100%; } .vp-codebox .acts .ghost { flex: 1; } }
+/* 관전: 끝낸 사람은 자판 대신 다른 사람들의 보드를 봄 */
+body.vs-spec .kb, body.vs-spec .opps { display: none !important; }
+body.vs-spec .spec { order: 1; }
+body.vs-spec main { order: 2; }
+.spec { width: 100%; max-width: 980px; margin: 0 auto; padding: 4px 0 32px; }
+.sp-title { font-size: 0.85rem; color: var(--muted); font-weight: 700; letter-spacing: 0.04em; margin: 8px 0 10px; text-align: center; }
+.vp-panel .sp-title { margin-top: 4px; }
+.sp-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.sp-card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 12px; }
+.sp-card.done { border-color: var(--hit); }
+.sp-card.fail { border-color: var(--grid); }
+.sp-card.left { opacity: 0.5; }
+.sp-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.85rem; }
+.sp-h .av { width: 26px; height: 26px; font-size: 0.8rem; }
+.sp-h .nm { font-weight: 700; max-width: 8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-h .og { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sp-boards { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.sp-b { display: grid; gap: 2px; }
+.sp-b.solved { outline: 1px solid var(--hit); outline-offset: 2px; border-radius: 2px; }
+.sp-r { display: grid; grid-template-columns: repeat(6, var(--st)); gap: 2px; }
+.sp-t { width: var(--st); height: var(--st); display: grid; place-items: center; font: 700 calc(var(--st) * 0.55) var(--font-body); font-style: normal; line-height: 1; border: 1px solid color-mix(in srgb, var(--grid) 35%, transparent); border-radius: 2px; color: var(--ink); background: var(--bg); }
+.sp-t.typing { border-color: var(--grid); }
+.sp-t.g { background: var(--hit); border-color: var(--hit); color: var(--on-state); }
+.sp-t.y { background: var(--near); border-color: var(--near); color: var(--on-state); }
+.sp-t.b { background: var(--miss); border-color: var(--miss); color: var(--on-state); }
 .mini { display: inline-grid; grid-template-columns: repeat(6, 6px); gap: 1px; }
 .mini i { width: 6px; height: 6px; border-radius: 1px; background: var(--key); }
 .mini i.g { background: var(--hit); } .mini i.y { background: var(--near); } .mini i.b { background: var(--miss); }
@@ -278,7 +304,7 @@ body.vs-on .bar, body.vs-on .status, body.vs-on .result, body.vs-on .opps, body.
 
 <div class="wrap">
   <header>
-    <div class="brand"><h1>모아<span>쓰기</span></h1><span class="tag">자모를 모아 맞히는 한글 단어 퍼즐</span></div>
+    <div class="brand"><h1><a href="/" id="homeLink" aria-label="모아쓰기 처음 화면으로">모아<span>쓰기</span></a></h1><span class="tag">자모를 모아 맞히는 한글 단어 퍼즐</span></div>
     <div class="hbtns">
       <button type="button" class="ghost" id="vsBtn">대결</button>
       <button type="button" class="ghost" id="helpBtn">도움말</button>
@@ -310,6 +336,7 @@ body.vs-on .bar, body.vs-on .status, body.vs-on .result, body.vs-on .opps, body.
 </div>
 <section class="vp" id="vsPage" aria-label="친구와 대결"></section>
 <main><div class="boards" id="boards"></div></main>
+<section class="spec spec-host" id="spec" hidden aria-label="관전"></section>
 <div class="kb" id="kb"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -834,8 +861,8 @@ function score(g, a) {
 }
 
 // ---------- 입력 ----------
-function type(jamo) { if (S.over || busy) return; for (const ch of jamo) if (S.cur.length < 6) S.cur.push(ch); render(); }
-function back() { if (S.over || busy) return; S.cur.pop(); render(); }
+function type(jamo) { if (S.over || busy) return; for (const ch of jamo) if (S.cur.length < 6) S.cur.push(ch); render(); if (S.mode === 'vs') vsSendTyping(); }
+function back() { if (S.over || busy) return; S.cur.pop(); render(); if (S.mode === 'vs') vsSendTyping(); }
 function submit() {
   if (S.over || busy) return;
   if (S.cur.length < 6) return fail('6칸을 모두 채워 주세요');
@@ -1101,7 +1128,7 @@ function render() {
     $result.innerHTML = '';
   }
   tickCountdown();
-  renderOpps();
+  renderOpps(); renderSpec();
   layoutBoards();
 }
 
@@ -1239,6 +1266,7 @@ async function vsJoin(code, name, created) {
   ch.on('broadcast', { event: 'start' }, ({ payload }) => { if (VS && VS.ch === ch) vsOnStart(payload); });
   ch.on('broadcast', { event: 'prog' }, ({ payload }) => { if (VS && VS.ch === ch) vsOnProg(payload); });
   ch.on('broadcast', { event: 'end' }, ({ payload }) => { if (VS && VS.ch === ch) vsOnEnd(payload); });
+  ch.on('broadcast', { event: 'typ' }, ({ payload }) => { if (VS && VS.ch === ch) vsOnTyp(payload); });
   ch.on('broadcast', { event: 'force' }, ({ payload }) => { if (VS && VS.ch === ch && payload.round === VS.round) vsFinishRound(); });
   ch.subscribe(st => {
     if (!VS || VS.ch !== ch) return;
@@ -1272,7 +1300,7 @@ function vsOnSync() {
   // 판이 진행 중인 방에 늦게 들어오면 다음 판까지 기다림
   if (h && h.id !== myId && VS.phase === 'lobby' && VS.round === 0 && (h.phase === 'play' || h.phase === 'count')) VS.waitNext = true;
   if (h && h.n && h.id !== myId && VS.phase === 'lobby') VS.n = h.n;
-  vsCheckAllDone();
+  vsCheckAllDone(); renderSpec();
   vsRender(); renderOpps();
 }
 function vsStart() {
@@ -1287,8 +1315,9 @@ function vsStart() {
 function vsOnStart(p) {
   if (!p || p.round <= VS.round) return;
   VS.round = p.round;
-  if (!p.ids.includes(myId)) { VS.waitNext = true; VS.phase = 'lobby'; vsTrack(); vsRender(); return; }
-  VS.waitNext = false; VS.n = p.n; VS.roundIds = p.ids; VS.progress = {}; VS.results = {}; VS.phase = 'count';
+  // 이번 판에 못 낀 사람은 대기실에서 관전
+  if (!p.ids.includes(myId)) { VS.waitNext = true; VS.phase = 'lobby'; VS.n = p.n; VS.roundIds = p.ids; VS.progress = {}; VS.results = {}; VS.typing = {}; vsTrack(); vsRender(); return; }
+  VS.waitNext = false; VS.n = p.n; VS.roundIds = p.ids; VS.progress = {}; VS.results = {}; VS.typing = {}; VS.phase = 'count';
   p.ids.forEach(id => { VS.names[id] = vsName(id); });
   VS.answers = pickFrom(EASY, p.n, rng(p.seed));
   S = makeState('vs', p.n, VS.answers, []);
@@ -1309,7 +1338,9 @@ function vsSendProg() {
   if (!VS || VS.phase === 'done') return;
   const last = S.guesses[S.guesses.length - 1];
   const p = { id: myId, round: VS.round, g: S.guesses.length, max: S.max, solved: S.solvedAt.map(x => x >= 0),
-    last: S.answers.map((a, b) => (S.solvedAt[b] >= 0 && S.solvedAt[b] < S.guesses.length - 1 ? 'gggggg' : score(last, a.j).join(''))), over: S.over, won: S.won };
+    last: S.answers.map((a, b) => (S.solvedAt[b] >= 0 && S.solvedAt[b] < S.guesses.length - 1 ? 'gggggg' : score(last, a.j).join(''))), over: S.over, won: S.won,
+    // 관전용 전체 기록: 줄마다 추측과 보드별 색칸. 그 줄 전에 이미 맞힌 보드는 빈 문자열
+    rows: S.guesses.map((g, r) => ({ w: g.join(''), c: S.answers.map((a, b) => (S.solvedAt[b] >= 0 && S.solvedAt[b] < r ? '' : score(g, a.j).join(''))) })) };
   VS.progress[myId] = p;
   VS.ch.send({ type: 'broadcast', event: 'prog', payload: p });
   if (S.over) {
@@ -1319,8 +1350,65 @@ function vsSendProg() {
   }
   renderOpps();
 }
-function vsOnProg(p) { if (p.round !== VS.round) return; VS.progress[p.id] = p; renderOpps(); }
-function vsOnEnd(e) { if (e.round !== VS.round) return; VS.results[e.id] = e; renderOpps(); vsCheckAllDone(); }
+function vsOnProg(p) {
+  if (p.round !== VS.round) {
+    // 판 도중에 들어온 사람: 시작 신호를 못 받았으니 진행 메시지로 이번 판을 알아내서 관전
+    if (!(VS.waitNext && p.round > VS.round)) return;
+    VS.round = p.round; VS.progress = {}; VS.results = {}; VS.typing = {}; VS.roundIds = []; VS.n = p.solved.length;
+  }
+  if (VS.waitNext && !VS.roundIds.includes(p.id)) VS.roundIds.push(p.id);
+  VS.progress[p.id] = p; delete VS.typing[p.id];
+  renderOpps(); renderSpec();
+}
+function vsOnEnd(e) { if (e.round !== VS.round) return; VS.results[e.id] = e; renderOpps(); renderSpec(); vsCheckAllDone(); }
+function vsOnTyp(p) { if (p.round !== VS.round || VS.results[p.id]) return; VS.typing[p.id] = p.cur; renderSpec(); }
+// 입력 중인 칸을 관전자에게 보냄 (너무 자주 보내지 않게 120ms 간격으로 묶음)
+let typTimer = 0, typLast = 0;
+function vsSendTyping() {
+  if (!VS || VS.phase !== 'play' || S.mode !== 'vs' || S.over) return;
+  clearTimeout(typTimer);
+  const send = () => { typLast = Date.now(); if (VS && S.mode === 'vs') VS.ch.send({ type: 'broadcast', event: 'typ', payload: { id: myId, round: VS.round, cur: S.cur.join('') } }); };
+  if (Date.now() - typLast > 120) send(); else typTimer = setTimeout(send, 120);
+}
+// 관전 화면: 끝낸 사람(게임 화면 아래)과 다음 판을 기다리는 사람(대기실)이 아직 푸는 사람들의 보드를 글자까지 실시간으로 봄
+function specCards(ids) {
+  const present = new Set(vsPlayers().map(p => p.id));
+  const n = VS.n, max = 4 + 2 * n, st = n === 1 ? 24 : n === 2 ? 20 : 17;
+  return `<div class="sp-grid" style="--st:${st}px">${ids.map(id => {
+    const p = VS.progress[id], r = VS.results[id], left = !present.has(id) && !r, live = !r && !left;
+    const rows = p && p.rows ? p.rows : [];
+    const typing = live ? [...(VS.typing[id] || '')] : [];
+    const boards = Array.from({ length: n }, (_, b) => {
+      let html = '', used = 0, solved = false;
+      rows.forEach(row => {
+        const c = row.c[b];
+        if (!c) return;
+        used++; if (c === 'gggggg') solved = true;
+        html += `<div class="sp-r">${[...row.w].map((ch, i) => `<i class="sp-t ${c[i]}">${ch}</i>`).join('')}</div>`;
+      });
+      if (live && !solved && used < max) { used++; html += `<div class="sp-r">${Array.from({ length: 6 }, (_, i) => `<i class="sp-t${typing[i] ? ' typing' : ''}">${typing[i] || ''}</i>`).join('')}</div>`; }
+      for (; used < max; used++) html += `<div class="sp-r">${'<i class="sp-t"></i>'.repeat(6)}</div>`;
+      return `<div class="sp-b${solved ? ' solved' : ''}">${html}</div>`;
+    }).join('');
+    const tail = left ? '나감' : r ? (r.won ? `✓ ${r.g}번 · ${fmtMs(r.ms)}` : '실패') : `${p ? p.g : 0} / ${max}`;
+    return `<div class="sp-card${r ? (r.won ? ' done' : ' fail') : ''}${left ? ' left' : ''}"><div class="sp-h">${avatar({ id, name: vsName(id) })}<span class="nm">${esc(vsName(id))}</span><span class="og">${tail}</span></div><div class="sp-boards">${boards}</div></div>`;
+  }).join('')}</div>`;
+}
+function renderSpec() {
+  const spec = $('spec');
+  const watching = !!(VS && S && S.mode === 'vs' && S.over && VS.phase !== 'done');
+  document.body.classList.toggle('vs-spec', watching);
+  if (spec) {
+    const ids = watching ? VS.roundIds.filter(id => id !== myId) : [];
+    spec.hidden = !ids.length;
+    spec.innerHTML = ids.length ? `<h3 class="sp-title">관전 중 · 다른 사람들의 보드</h3>${specCards(ids)}` : '';
+  }
+  const room = $('specRoom');
+  if (room && VS) {
+    const ids = VS.roundIds.filter(id => id !== myId);
+    room.innerHTML = ids.length ? `<h3 class="sp-title">지금 판 관전</h3>${specCards(ids)}` : '';
+  }
+}
 function vsPending() {
   const present = new Set(vsPlayers().map(p => p.id));
   return VS.roundIds.filter(id => present.has(id) && !VS.results[id]);
@@ -1331,7 +1419,7 @@ function vsCheckAllDone() {
 }
 function vsFinishRound() {
   if (!VS || VS.phase === 'done' || !VS.roundIds.length) return;
-  VS.phase = 'done'; vsTrack();
+  VS.phase = 'done'; vsTrack(); renderSpec();
   renderOpps();
   setTimeout(() => { if (VS && VS.phase === 'done') vsShow(true); }, S.over ? FLIP_MS + 600 : 0);
 }
@@ -1432,13 +1520,14 @@ function vsRender() {
     <div class="vp-players">${slots}</div>
     <div class="vp-panel">
       ${playing ? `<p class="vp-wait">판이 진행 중이에요</p><button type="button" class="btn wide" data-vs="back">게임으로 돌아가기</button>`
-        : VS.waitNext ? '<p class="vp-wait">지금 판이 진행 중이에요. 다음 판부터 함께해요</p>'
+        : VS.waitNext ? '<p class="vp-wait">지금 판이 진행 중이에요. 다음 판부터 함께해요</p><div class="spec-host" id="specRoom"></div>'
         : host ? `<div class="row2"><span class="vp-label">보드 수</span>${boardSeg('data-vsn', VS.n)}</div>
           <button type="button" class="btn wide" data-vs="start"${ps.length < 2 ? ' aria-describedby="vsMsg"' : ''}>시작</button>
           ${ps.length < 2 ? '<p class="vp-wait">친구가 들어오면 시작할 수 있어요</p>' : ''}`
         : `<p class="vp-wait">방장(${esc(hostP ? hostP.name : '')})이 시작하기를 기다리고 있어요 · 보드 ${VS.n}개</p>`}
     </div>
     <p class="vp-wait" id="vsMsg"></p>`;
+  renderSpec();
 }
 // 대결 중 화면: 상대들의 진행 상황(마지막 추측 색칸, 횟수)과 내 결과 패널의 대기 안내
 function renderOpps() {
@@ -1518,6 +1607,15 @@ function leaveVsFirst() {
 document.querySelectorAll('.seg button[data-n]').forEach(b => b.addEventListener('click', () => { if (!leaveVsFirst()) return; prefs.n = +b.dataset.n; save('moa-prefs', prefs); start(); b.blur(); }));
 document.querySelectorAll('.seg button[data-mode]').forEach(b => b.addEventListener('click', () => { if (!leaveVsFirst()) return; prefs.mode = b.dataset.mode; save('moa-prefs', prefs); start(); b.blur(); }));
 $('vsBtn').addEventListener('click', () => vsShow(true));
+// 로고를 누르면 처음 게임 화면으로 (대결방 대기실이면 방에서 나감, 대결 중이면 확인 후 나감)
+$('homeLink').addEventListener('click', e => {
+  e.preventDefault();
+  if (VS && S && S.mode === 'vs') { if (!leaveVsFirst()) return; }
+  else if (VS) { if (!confirm('대결방에서 나갈까요?')) return; vsLeave(true); }
+  vsShow(false); closeModals();
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e2) {}
+  window.scrollTo(0, 0);
+});
 $('strict').addEventListener('change', e => { prefs.strict = e.target.checked; prefs.strictTouched = true; save('moa-prefs', prefs); });
 $('hard').addEventListener('change', e => { prefs.hard = e.target.checked; save('moa-prefs', prefs); toast(prefs.hard ? '다음 판부터 어려운 단어도 나와요' : '다음 판부터 쉬운 단어만 나와요'); render(); });
 $('newgame').addEventListener('click', e => { newInf(); e.currentTarget.blur(); });
