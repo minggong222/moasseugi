@@ -775,6 +775,8 @@ function submit() {
   S.cur = [];
   revealRow = S.guesses.length - 1;
   const newly = S.solvedAt.filter((x, b) => x >= 0 && before[b] < 0).length;
+  // 판마다 첫 추측을 제출한 순간 한 번만 "시작"으로 집계 (방문 → 시작 → 끝 → 공유 흐름 확인용)
+  if (S.guesses.length === 1) track(`start-${S.mode}-${S.n}`, `게임 시작: ${S.mode === 'daily' ? '오늘의 문제' : '무한 연습'} 보드 ${S.n}개`);
   if (S.over && !S.recorded) {
     record(); S.recorded = true;
     track(`finish-${S.mode}-${S.n}-${S.won ? 'win' : 'lose'}`, `게임 끝: ${S.mode === 'daily' ? '오늘의 문제' : '무한 연습'} 보드 ${S.n}개 ${S.won ? '성공' : '실패'}`);
