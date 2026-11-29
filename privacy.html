@@ -72,10 +72,10 @@ footer .sep { margin: 0 6px; }
   <article>
     <h1>개인정보처리방침</h1>
     <p class="lead">모아쓰기(moasseugi.com, 이하 "사이트")는 회원가입 없이 이용하는 게임이며, 이용자를 알아볼 수 있는 개인정보를 직접 수집하지 않아요. 이 방침은 사이트를 이용할 때 어떤 정보가 어디에 저장되고 어떤 외부 서비스를 거치는지 안내합니다.</p>
-    <p class="date">시행일: 2026년 11월 28일</p>
+    <p class="date">시행일: 2026년 11월 29일</p>
 
     <h2>1. 직접 수집하는 개인정보</h2>
-    <p>사이트는 이름, 이메일, 전화번호, 계정 같은 개인정보를 입력받거나 서버에 저장하지 않아요. 회원가입과 로그인 기능도 없습니다.</p>
+    <p>사이트는 이름, 이메일, 전화번호, 계정 같은 개인정보를 입력받거나 서버에 저장하지 않아요. 회원가입과 로그인 기능도 없습니다. 다만 "친구와 대결"을 쓸 때 직접 입력한 닉네임은 같은 방 참가자에게 전달돼요(아래 4번).</p>
 
     <h2>2. 이용자 기기에 저장되는 정보</h2>
     <p>게임을 이어서 할 수 있도록 다음 정보를 이용자 브라우저의 저장소(<code>localStorage</code>)에만 저장해요. 이 정보는 사이트 운영자에게 전송되지 않습니다.</p>
@@ -84,6 +84,7 @@ footer .sep { margin: 0 6px; }
       <li>진행 상황: 풀고 있는 문제의 추측 내역</li>
       <li>기록: 플레이 수, 승리 수, 연속 기록, 시도 횟수 분포</li>
       <li>도움말을 한 번 봤는지 여부</li>
+      <li>대결에서 마지막으로 쓴 닉네임</li>
     </ul>
     <p>브라우저 설정에서 사이트 데이터를 삭제하면 이 정보는 모두 지워져요.</p>
 
@@ -95,10 +96,19 @@ footer .sep { margin: 0 6px; }
     </ul>
     <p>GoatCounter는 IP 주소를 저장하지 않아요. 자세한 내용은 <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter 개인정보 안내</a>에서 볼 수 있어요.</p>
 
-    <h2>4. 쿠키</h2>
-    <p>사이트 자체는 쿠키를 사용하지 않아요. 광고를 도입하면 광고 제공자가 쿠키를 쓸 수 있고, 그때는 이 방침을 먼저 고쳐서 알려 드릴게요(아래 6번).</p>
+    <h2>4. 친구와 대결</h2>
+    <p>대결방에 들어가면 같은 방 참가자들이 실시간으로 볼 수 있도록 다음 정보가 <a href="https://supabase.com" target="_blank" rel="noopener">Supabase</a>의 실시간 전송 기능을 거쳐 전달돼요.</p>
+    <ul>
+      <li>직접 입력한 닉네임(입력하지 않으면 "플레이어123" 같은 임의의 이름)과 방 코드</li>
+      <li>게임 진행: 추측 횟수, 마지막 추측의 색칸(입력한 글자는 보내지 않음), 성공 여부, 걸린 시간</li>
+      <li>접속 여부를 구분하기 위한 임의의 접속 번호(새로고침하면 바뀜)</li>
+    </ul>
+    <p>이 정보는 방에 있는 동안 참가자들에게 전달되기만 하고, 사이트 운영자는 따로 데이터베이스에 저장하지 않아요. 방에서 나가거나 창을 닫으면 더 이상 전달되지 않아요. 실명이나 연락처처럼 본인을 알아볼 수 있는 정보는 닉네임으로 쓰지 말아 주세요.</p>
 
-    <h2>5. 사이트가 이용하는 외부 서비스</h2>
+    <h2>5. 쿠키</h2>
+    <p>사이트 자체는 쿠키를 사용하지 않아요. 광고를 도입하면 광고 제공자가 쿠키를 쓸 수 있고, 그때는 이 방침을 먼저 고쳐서 알려 드릴게요(아래 7번).</p>
+
+    <h2>6. 사이트가 이용하는 외부 서비스</h2>
     <p>사이트를 화면에 띄우는 과정에서 아래 서비스로 요청이 가요. 이때 각 서비스에 이용자의 IP 주소와 브라우저 정보가 전달될 수 있으며, 각 서비스의 개인정보 정책이 적용돼요.</p>
     <div class="tw">
     <table>
@@ -107,21 +117,23 @@ footer .sep { margin: 0 6px; }
         <tr><td>GitHub Pages</td><td>사이트 호스팅</td><td><a href="https://docs.github.com/ko/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub 개인정보처리방침</a></td></tr>
         <tr><td>Google Fonts</td><td>글꼴 불러오기</td><td><a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">Google 개인정보처리방침</a></td></tr>
         <tr><td>GoatCounter</td><td>방문 통계(3번)</td><td><a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter 개인정보 안내</a></td></tr>
+        <tr><td>Supabase</td><td>친구와 대결 실시간 전송(4번)</td><td><a href="https://supabase.com/privacy" target="_blank" rel="noopener">Supabase 개인정보처리방침</a></td></tr>
+        <tr><td>jsDelivr</td><td>대결 기능에 필요한 프로그램 파일 불러오기(대결을 열 때만)</td><td><a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" target="_blank" rel="noopener">jsDelivr 개인정보처리방침</a></td></tr>
       </tbody>
     </table>
     </div>
     <p>결과 화면의 뜻풀이 링크를 누르면 국립국어원 표준국어대사전 사이트로 이동하며, 그 이후에는 해당 사이트의 정책이 적용돼요.</p>
 
-    <h2>6. 광고</h2>
+    <h2>7. 광고</h2>
     <p>현재 사이트에는 광고가 없어요. 앞으로 Google 애드센스나 카카오 애드핏 같은 광고를 붙이게 되면, 광고 제공자와 그들이 쿠키로 수집하는 정보, 맞춤 광고를 끄는 방법을 이 방침에 추가한 뒤 적용할게요.</p>
 
-    <h2>7. 아동의 개인정보</h2>
+    <h2>8. 아동의 개인정보</h2>
     <p>사이트는 누구의 개인정보도 직접 수집하지 않으므로 만 14세 미만 아동의 개인정보도 수집하지 않아요.</p>
 
-    <h2>8. 방침의 변경</h2>
+    <h2>9. 방침의 변경</h2>
     <p>이 방침이 바뀌면 이 페이지에 바뀐 내용과 시행일을 고쳐서 알려 드려요.</p>
 
-    <h2>9. 문의</h2>
+    <h2>10. 문의</h2>
     <p>개인정보와 관련한 문의는 <a href="https://github.com/minggong222/moasseugi/issues" target="_blank" rel="noopener">GitHub 이슈</a>로 남겨 주세요.</p>
   </article>
 
