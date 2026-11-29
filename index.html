@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try { if ((JSON.parse(localStorage.getItem('moa-prefs')) || {}).cb) document.documentElement.classList.add('cb'); } catch (e) {}</script>
 <title>모아쓰기 - 무한으로 즐기는 한글 단어 맞히기 퍼즐</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="꼬들, 워들 같은 한글 단어 게임을 좋아한다면 이것도 해 보세요. 자모 6칸 단어를 무한으로 맞히고, 더 어렵게 하고 싶다면 보드 4개까지 동시에. 매일 새 문제와 결과 공유도 있어요.">
@@ -266,6 +267,23 @@ body.vs-on .bar, body.vs-on .status, body.vs-on .result, body.vs-on .opps, body.
 .vp-ans { font-size: 0.9rem; color: var(--muted); margin: 12px 0 0; text-align: center; }
 .vp-ans b { color: var(--ink); letter-spacing: 0.06em; }
 @media (max-width: 480px) { .vp-title { font-size: 1.7rem; } .vp-code span { width: 44px; height: 52px; font-size: 1.6rem; } .vp-codebox .acts { margin-left: 0; width: 100%; } .vp-codebox .acts .ghost { flex: 1; } }
+/* 단어 신고 버튼, 대결 전적 */
+.rpt { font: 500 0.72rem var(--font-body); color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; cursor: pointer; vertical-align: 1px; }
+.rpt:disabled { opacity: 0.55; cursor: default; }
+.vp-h2h { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.vp-h2h .h2h { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+.vp-h2h .h2h b { color: var(--ink); }
+/* 색약 모드: 초록/노랑 대신 주황/파랑 (적록색약도 구분 가능) */
+:root.cb { --hit: #e8702a !important; --near: #3d8fd6 !important; }
+/* 지난 문제 목록 */
+.arch { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; max-height: 50vh; overflow: auto; }
+.arch button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: 500 0.92rem var(--font-body); cursor: pointer; text-align: left; }
+.arch button:hover { border-color: var(--grid); }
+.arch .no { font-family: var(--font-display); font-weight: 400; min-width: 3.2em; }
+.arch .dt { color: var(--muted); font-size: 0.8rem; }
+.arch .st { margin-left: auto; font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+.arch .st.win { color: var(--hit); font-weight: 700; }
+.arch .st.lose { color: var(--grid); font-weight: 700; }
 /* 관전: 끝낸 사람은 자판 대신 다른 사람들의 보드를 봄 */
 body.vs-spec .kb, body.vs-spec .opps { display: none !important; }
 body.vs-spec .spec { order: 1; }
@@ -356,7 +374,9 @@ body.vs-spec main { order: 2; }
     <h3>보드 여러 개</h3>
     <p>보드를 2~4개 고르면 한 번 친 추측이 모든 보드에 동시에 들어가요. 기회는 1개 6번, 2개 8번, 3개 10번, 4개 12번이에요. 자판 색은 보드마다 칸을 나눠 보여 줘요.</p>
     <h3>모드</h3>
-    <p><b>오늘의 문제</b>는 모두에게 같은 단어가 나오고 자정(한국 시간)에 바뀌어요. 다 풀면 결과를 공유해서 친구와 겨뤄 보세요. <b>무한 연습</b>은 원할 때마다 새 단어가 나와요. 위의 <b>대결</b>을 누르면 친구와 방을 만들어 같은 문제를 동시에 풀 수 있어요. 적은 횟수로 맞힌 사람이 이기고, 같으면 먼저 맞힌 사람이 이겨요.</p>
+    <p><b>오늘의 문제</b>는 모두에게 같은 단어가 나오고 자정(한국 시간)에 바뀌어요. 다 풀면 결과를 공유해서 친구와 겨뤄 보세요. <b>무한 연습</b>은 원할 때마다 새 단어가 나와요. 위의 <b>대결</b>을 누르면 친구와 방을 만들어 같은 문제를 동시에 풀 수 있어요. 적은 횟수로 맞힌 사람이 이기고, 같으면 먼저 맞힌 사람이 이겨요. 놓친 날의 문제는 <b>기록 → 지난 문제</b>에서 풀 수 있어요.</p>
+    <h3>설정</h3>
+    <label class="toggle"><input type="checkbox" id="cbMode"> 색약 모드 · 초록/노랑 대신 주황/파랑으로 보여요</label>
     <p class="small">컴퓨터 자판은 한/영 상관없이 두벌식 자리로 입력돼요. Shift+ㄱ은 ㄱㄱ, ㅐ 자리는 ㅏㅣ로 들어가요.</p>
     <p class="small">"사전 단어만"을 끄면 한글로 조합되기만 하면 어떤 추측이든 받아요. 사전 단어 목록 일부는 <a href="https://github.com/spellcheck-ko/hunspell-dict-ko" target="_blank" rel="noopener">hunspell-dict-ko</a>(GPL-3.0, 국립국어원 사전 데이터 포함)에서 가져왔어요. 뜻풀이 링크는 국립국어원 표준국어대사전으로 연결돼요. 방문 통계는 쿠키 없이 GoatCounter로 집계해요.</p>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px">
@@ -374,6 +394,13 @@ body.vs-spec main { order: 2; }
   </div>
 </div>
 
+<div class="modal" id="mArch" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+    <button type="button" class="x" data-close aria-label="닫기">×</button>
+    <h2 id="aTitle">지난 문제</h2>
+    <div id="archBody"></div>
+  </div>
+</div>
 
 <div class="modal" id="mShare" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
@@ -830,14 +857,16 @@ function persist() {
   if (S.mode === 'daily') save(`moa-day-${S.day}-${S.n}`, data);
   else save(`moa-inf-${S.n}`, Object.assign(data, { a: S.answers.map(x => x.w) }));
 }
-function start() {
+// pastDay: 지난 문제를 풀 때 그 날짜(한국 시간). 지난 문제는 연속 기록·통계에 넣지 않음
+function start(pastDay) {
   const n = prefs.n;
   if (prefs.mode === 'daily') {
-    const day = todayKST();
+    const today = todayKST();
+    const day = pastDay && pastDay >= LAUNCH_DATE && pastDay < today ? pastDay : today;
     const ans = pickFrom(dailyPool(day), n, rng(hashStr(`moa:${day}:${n}`)));
     const saved = load(`moa-day-${day}-${n}`, null);
     S = makeState('daily', n, ans, saved ? saved.g.map(x => [...x]) : []);
-    S.day = day; S.recorded = !!(saved && saved.r);
+    S.day = day; S.recorded = !!(saved && saved.r); S.archive = day !== today;
   } else {
     let saved = load(`moa-inf-${n}`, null);
     let ans = saved && Array.isArray(saved.a) ? saved.a.map(w => BYWORD.get(w)) : null;
@@ -878,7 +907,8 @@ function submit() {
   if (S.guesses.length === 1) track(`start-${S.mode}-${S.n}`, `게임 시작: ${modeName()} 보드 ${S.n}개`);
   if (S.mode === 'vs') vsSendProg();
   else if (S.over && !S.recorded) {
-    record(); S.recorded = true;
+    if (!S.archive) record();
+    S.recorded = true;
     track(`finish-${S.mode}-${S.n}-${S.won ? 'win' : 'lose'}`, `게임 끝: ${modeName()} 보드 ${S.n}개 ${S.won ? '성공' : '실패'}`);
   }
   persist();
@@ -927,7 +957,8 @@ function record() {
 function renderStats() {
   const s = load('moa-stats', {})[statKey()] || { played: 0, wins: 0, streak: 0, best: 0, dist: {}, last: null, lastGame: null };
   let streak = s.streak;
-  if (S.mode === 'daily' && s.last && s.last !== S.day && s.last !== prevDay(S.day)) streak = 0;
+  const refDay = S.archive ? todayKST() : S.day;
+  if (S.mode === 'daily' && s.last && s.last !== refDay && s.last !== prevDay(refDay)) streak = 0;
   const rate = s.played ? Math.round((s.wins / s.played) * 100) : 0;
   const label = (S.mode === 'daily' ? '오늘의 문제' : '무한 연습') + ` · 보드 ${S.n}개`;
   let html = `<p class="small" style="margin-top:-6px">${label}</p>
@@ -943,10 +974,12 @@ function renderStats() {
   html += '</div>';
   if (S.over) {
     html += `<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px"><button type="button" class="btn" data-act="share">결과 공유</button>${S.mode === 'inf' ? '<button type="button" class="btn alt" data-act="again">한 판 더</button>' : '<button type="button" class="btn alt" data-act="toinf">무한 연습 하기</button>'}</div>`;
-    if (S.mode === 'daily') html += `<p class="small" style="text-align:right" data-countdown></p>`;
+    if (S.mode === 'daily' && !S.archive) html += `<p class="small" style="text-align:right" data-countdown></p>`;
   } else if (s.played === 0) {
     html += '<p class="small">아직 기록이 없어요. 한 판 끝내면 여기에 쌓여요.</p>';
   }
+  if (S.mode === 'daily') html += `<div style="display:flex;justify-content:flex-end;margin-top:10px"><button type="button" class="ghost" data-act="archive">지난 문제 풀기</button></div>`;
+  if (S.archive) html = `<p class="small">지금 푸는 지난 문제(#${dayNo(S.day)})는 기록에 넣지 않아요. 아래는 오늘의 문제 기록이에요.</p>` + html;
   document.getElementById('statsBody').innerHTML = html;
   tickCountdown();
 }
@@ -967,7 +1000,7 @@ function renderStats() {
 //
 //   https://moasseugi.com/
 function shareText() {
-  const E = { g: '🟢', y: '🟡', b: '⚪' };
+  const E = prefs.cb ? { g: '🟠', y: '🔵', b: '⚪' } : { g: '🟢', y: '🟡', b: '⚪' };
   const name = S.mode === 'daily' ? `모아쓰기 #${dayNo(S.day)}` : '모아쓰기 무한 연습';
   const head = S.n === 1 ? name : `${name} · 보드 ${S.n}개`;
   const solved = S.solvedAt.filter(x => x >= 0).length;
@@ -997,8 +1030,10 @@ function track(path, title) {
   try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path, title, event: true }); } catch (e) {}
 }
 function share() {
-  track(`share-${S.mode}-${S.n}`, `결과 공유: ${S.mode === 'daily' ? '오늘의 문제' : '무한 연습'} 보드 ${S.n}개`);
-  const t = shareText();
+  track(`share-${S.mode}-${S.n}`, `결과 공유: ${modeName()} 보드 ${S.n}개`);
+  shareOut(shareText());
+}
+function shareOut(t) {
   const fallback = () => { const ta = document.getElementById('shareText'); ta.value = t; openModal('mShare'); ta.focus(); ta.select(); };
   const copy = () => {
     try {
@@ -1067,6 +1102,20 @@ function renderKeys() {
 function dictLink(w) {
   return `<a class="dl" href="https://stdict.korean.go.kr/search/searchResult.do?searchKeyword=${encodeURIComponent(w)}" target="_blank" rel="noopener" aria-label="${w} 뜻 보기">뜻</a>`;
 }
+// 정답 단어 신고: GoatCounter에 report-단어 이벤트로 모임. 같은 단어는 이 기기에서 한 번만
+function reportBtn(w) {
+  const done = load('moa-reported', []).includes(w);
+  return `<button type="button" class="rpt" data-report="${esc(w)}"${done ? ' disabled' : ''} aria-label="${esc(w)} 이상한 단어로 신고">${done ? '신고함' : '신고'}</button>`;
+}
+function reportWord(w, btn) {
+  if (!w || !confirm(`'${w}'를 이상한 정답 단어로 신고할까요?\n신고가 모이면 정답 목록에서 빼거나 고칠게요.`)) return;
+  track(`report-${w}`, `단어 신고: ${w}`);
+  const list = load('moa-reported', []);
+  if (!list.includes(w)) { list.push(w); save('moa-reported', list.slice(-200)); }
+  document.querySelectorAll(`[data-report="${CSS.escape(w)}"]`).forEach(b => { b.disabled = true; b.textContent = '신고함'; });
+  toast('신고했어요. 고마워요!');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-report]'); if (b && !b.disabled) reportWord(b.dataset.report, b); });
 function render() {
   $boards.className = 'boards n' + S.n;
   $boards.style.setProperty('--rows', S.max);
@@ -1107,22 +1156,23 @@ function render() {
   $('newgame').hidden = S.mode !== 'inf';
 
   const solvedCount = S.solvedAt.filter(x => x >= 0).length;
-  $status.innerHTML = `<span>${S.mode === 'daily' ? `<b>오늘의 문제 #${dayNo(S.day)}</b> · ` : S.mode === 'vs' && VS ? `<b>대결</b> · 방 ${VS.code} · ` : ''}남은 기회 <b>${S.max - S.guesses.length}</b> / ${S.max}${S.n > 1 ? ` · 푼 보드 <b>${solvedCount}</b> / ${S.n}` : ''}</span>`;
+  $status.innerHTML = `<span>${S.mode === 'daily' ? `<b>${S.archive ? '지난 문제' : '오늘의 문제'} #${dayNo(S.day)}</b> · ` : S.mode === 'vs' && VS ? `<b>대결</b> · 방 ${VS.code} · ` : ''}남은 기회 <b>${S.max - S.guesses.length}</b> / ${S.max}${S.n > 1 ? ` · 푼 보드 <b>${solvedCount}</b> / ${S.n}` : ''}</span>`;
 
   if (S.over && S.mode === 'vs') {
     $result.hidden = false;
     $result.innerHTML = `<strong>${S.won ? `${S.guesses.length}번 만에 다 맞혔어요` : '이번엔 실패'}</strong>
-      <span class="ans">정답 ${S.answers.map(a => `<b>${a.w}</b> ${dictLink(a.w)}`).join(' · ')}</span>
+      <span class="ans">정답 ${S.answers.map(a => `<b>${a.w}</b> ${dictLink(a.w)} ${reportBtn(a.w)}`).join(' · ')}</span>
       <span class="next" id="vsWait"></span>
       <div class="acts" id="vsActs"></div>`;
   } else if (S.over) {
     $result.hidden = false;
     $result.innerHTML = `<strong>${S.won ? `${S.guesses.length}번 만에 다 맞혔어요` : '이번엔 실패'}</strong>
-      <span class="ans">정답 ${S.answers.map(a => `<b>${a.w}</b> ${dictLink(a.w)}`).join(' · ')}</span>
+      <span class="ans">정답 ${S.answers.map(a => `<b>${a.w}</b> ${dictLink(a.w)} ${reportBtn(a.w)}`).join(' · ')}</span>
       <div class="acts"><button type="button" class="btn" data-act="share">결과 공유</button>
       ${S.mode === 'inf' ? '<button type="button" class="btn alt" data-act="again">한 판 더</button>' : '<button type="button" class="btn alt" data-act="toinf">무한 연습 하기</button>'}
-      <button type="button" class="ghost" data-act="stats">기록 보기</button></div>
-      ${S.mode === 'daily' ? '<span class="next" data-countdown></span>' : ''}`;
+      <button type="button" class="ghost" data-act="stats">기록 보기</button>
+      ${S.mode === 'daily' ? '<button type="button" class="ghost" data-act="archive">지난 문제</button>' : ''}</div>
+      ${S.archive ? '<span class="next"><button type="button" class="ghost" data-act="newday">오늘 문제로</button></span>' : S.mode === 'daily' ? '<span class="next" data-countdown></span>' : ''}`;
   } else {
     $result.hidden = true;
     $result.innerHTML = '';
@@ -1187,7 +1237,7 @@ function tickCountdown() {
 // 자정이 지나면: 아직 손대지 않은 판은 바로 새 문제로, 끝난 판은 "풀러 가기" 버튼으로 안내
 let dayNotice = false;
 function checkDay() {
-  if (!S || S.mode !== 'daily' || S.day === todayKST()) return;
+  if (!S || S.mode !== 'daily' || S.archive || S.day === todayKST()) return;
   if (!S.over && S.guesses.length === 0 && S.cur.length === 0) { start(); toast('새 문제가 열렸어요'); }
 }
 setInterval(checkDay, 15000);
@@ -1211,8 +1261,26 @@ document.addEventListener('click', e => {
   else if (act === 'again') { closeModals(); newInf(); }
   else if (act === 'toinf') { closeModals(); prefs.mode = 'inf'; save('moa-prefs', prefs); start(); }
   else if (act === 'stats') openModal('mStats');
-  else if (act === 'newday') { closeModals(); start(); toast('새 문제가 열렸어요'); }
+  else if (act === 'newday') { const wasPast = S && S.archive; closeModals(); start(); toast(wasPast ? '오늘의 문제로 돌아왔어요' : '새 문제가 열렸어요'); }
+  else if (act === 'archive') { renderArchive(); openModal('mArch'); }
+  else if (act === 'pastday') { closeModals(); if (!leaveVsFirst()) return; prefs.mode = 'daily'; save('moa-prefs', prefs); start(b.dataset.day); window.scrollTo(0, 0); }
 });
+// 지난 문제 목록: 어제부터 첫날까지, 지금 고른 보드 수 기준으로 푼 결과 표시
+function renderArchive() {
+  const today = todayKST(), n = prefs.n, items = [];
+  for (let d = prevDay(today); d >= LAUNCH_DATE; d = prevDay(d)) {
+    const saved = load(`moa-day-${d}-${n}`, null);
+    let st = '<span class="st">안 풂</span>';
+    if (saved && saved.g && saved.g.length) {
+      const s = makeState('daily', n, pickFrom(dailyPool(d), n, rng(hashStr(`moa:${d}:${n}`))), saved.g.map(x => [...x]));
+      st = s.over ? (s.won ? `<span class="st win">${s.guesses.length}번 성공</span>` : '<span class="st lose">실패</span>') : '<span class="st">푸는 중</span>';
+    }
+    const [, m, dd] = d.split('-');
+    items.push(`<li><button type="button" data-act="pastday" data-day="${d}"><span class="no">#${dayNo(d)}</span><span class="dt">${+m}월 ${+dd}일</span>${st}</button></li>`);
+  }
+  $('archBody').innerHTML = `<p class="small" style="margin-top:-6px">보드 ${n}개 기준 · 지난 문제는 연속 기록과 통계에 들어가지 않아요</p>`
+    + (items.length ? `<ul class="arch">${items.join('')}</ul>` : '<p>아직 지난 문제가 없어요. 내일부터 여기에 쌓여요.</p>');
+}
 
 // ---------- 대결 (실시간) ----------
 // Supabase Realtime의 broadcast(메시지)와 presence(접속자 목록)만 씀. DB에는 아무것도 저장하지 않음.
@@ -1417,9 +1485,44 @@ function vsCheckAllDone() {
   if (!VS || (VS.phase !== 'play' && VS.phase !== 'count') || !VS.results[myId]) return;
   if (vsPending().length === 0) vsFinishRound();
 }
+// 대결 결과 공유 문구: 순위와 초대 링크를 같이 보내서 받은 사람도 바로 들어올 수 있게 함
+function vsShareText() {
+  const rows = vsRanking();
+  const me = rows.find(x => x.id === myId);
+  const medal = r => (r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : `${r}.`);
+  const lines = [`모아쓰기 대결 · 보드 ${VS.n}개 · ${rows.length}명`];
+  if (me && me.r) lines.push(me.rank === 1 && me.r.won ? '🏆 내가 1등!' : `나는 ${me.rank}등`);
+  lines.push('');
+  rows.forEach(x => lines.push(`${x.r ? medal(x.rank) : '·'} ${x.name} ${!x.r ? (x.left ? '나감' : '못 끝냄') : x.r.won ? `${x.r.g}번 (${fmtMs(x.r.ms)})` : '실패'}`));
+  const base = SITE_URL || (location.origin + location.pathname);
+  lines.push('', '같이 하자 👉 ' + base.replace(/\/?$/, '/') + '#room=' + VS.code);
+  return lines.join('\n');
+}
+// 대결 전적: 닉네임별 승/패/무를 이 브라우저에만 저장 (판마다 한 번)
+function vsRecordH2H() {
+  if (!VS || VS.h2hRound === VS.round) return;
+  VS.h2hRound = VS.round;
+  const rows = vsRanking(), me = rows.find(x => x.id === myId);
+  if (!me || !me.r) return;
+  const rec = load('moa-vs-rec', {});
+  rows.forEach(x => {
+    if (x.id === myId || !x.r) return;
+    const k = x.name, s = rec[k] || { w: 0, l: 0, d: 0 };
+    if (me.rank < x.rank) s.w++; else if (me.rank > x.rank) s.l++; else s.d++;
+    rec[k] = s;
+  });
+  save('moa-vs-rec', rec);
+}
+function h2hHtml(rows) {
+  const rec = load('moa-vs-rec', {});
+  const opp = rows.filter(x => x.id !== myId && rec[x.name]);
+  if (!opp.length) return '';
+  return `<div class="vp-sec"><h3>상대 전적</h3><span>이 기기 기준</span></div>
+    <div class="vp-h2h">${opp.map(x => { const s = rec[x.name]; return `<div class="vp-p">${avatar(x)}<div class="who"><div class="nm">${esc(x.name)}</div><div class="h2h"><b>${s.w}</b>승 <b>${s.l}</b>패${s.d ? ` <b>${s.d}</b>무` : ''}</div></div></div>`; }).join('')}</div>`;
+}
 function vsFinishRound() {
   if (!VS || VS.phase === 'done' || !VS.roundIds.length) return;
-  VS.phase = 'done'; vsTrack(); renderSpec();
+  VS.phase = 'done'; vsTrack(); renderSpec(); vsRecordH2H();
   renderOpps();
   setTimeout(() => { if (VS && VS.phase === 'done') vsShow(true); }, S.over ? FLIP_MS + 600 : 0);
 }
@@ -1497,7 +1600,9 @@ function vsRender() {
         <span>${win ? `${top.r.g}번 만에 ${VS.n > 1 ? `보드 ${VS.n}개를 ` : ''}다 맞혔어요` : '다음 판에 다시 도전해 보세요'}</span>
       </div>
       <ol class="vp-rank">${rows.map(x => `<li class="${x.rank === 1 && x.r ? 'r1' : ''}${x.id === myId ? ' me' : ''}"><span class="rk">${x.r ? x.rank : '-'}</span>${avatar(x)}<span class="nm">${esc(x.name)}</span>${x.id === myId ? '<span class="badge me">나</span>' : ''}<span class="rs">${res(x)}</span></li>`).join('')}</ol>
-      <p class="vp-ans">정답 ${VS.answers.map(a => `<b>${a.w}</b>`).join(' · ')}</p>
+      <p class="vp-ans">정답 ${VS.answers.map(a => `<b>${a.w}</b> ${reportBtn(a.w)}`).join(' · ')}</p>
+      ${h2hHtml(rows)}
+      <div class="vp-foot"><button type="button" class="ghost" data-vs="shareres">결과 공유</button></div>
       <div class="vp-panel">
         ${host ? `<div class="row2"><span class="vp-label">다음 판 보드 수</span>${boardSeg('data-vsn', VS.n)}</div>
           <button type="button" class="btn wide" data-vs="start">한 판 더</button>`
@@ -1567,6 +1672,7 @@ document.addEventListener('click', e => {
   else if (a === 'open') vsShow(true);
   else if (a === 'back') vsShow(false);
   else if (a === 'close') { vsShow(false); try { history.replaceState(null, '', location.pathname + location.search); } catch (e2) {} }
+  else if (a === 'shareres' && VS) { track(`vs-share-${VS.n}`, `대결 결과 공유: 보드 ${VS.n}개`); shareOut(vsShareText()); }
   else if (a === 'sharelink' && VS) { const url = `${location.origin}${location.pathname}#room=${VS.code}`; try { navigator.share({ text: `모아쓰기 대결방에 들어와! 코드 ${VS.code}`, url }).catch(() => {}); } catch (e2) {} }
   else if (a === 'copy' && VS) {
     const url = `${location.origin}${location.pathname}#room=${VS.code}`;
@@ -1604,7 +1710,7 @@ function leaveVsFirst() {
   if (!S.over && !confirm('대결 중이에요. 방에서 나갈까요?')) return false;
   vsLeave(true); return true;
 }
-document.querySelectorAll('.seg button[data-n]').forEach(b => b.addEventListener('click', () => { if (!leaveVsFirst()) return; prefs.n = +b.dataset.n; save('moa-prefs', prefs); start(); b.blur(); }));
+document.querySelectorAll('.seg button[data-n]').forEach(b => b.addEventListener('click', () => { if (!leaveVsFirst()) return; const past = S && S.archive ? S.day : undefined; prefs.n = +b.dataset.n; save('moa-prefs', prefs); start(past); b.blur(); }));
 document.querySelectorAll('.seg button[data-mode]').forEach(b => b.addEventListener('click', () => { if (!leaveVsFirst()) return; prefs.mode = b.dataset.mode; save('moa-prefs', prefs); start(); b.blur(); }));
 $('vsBtn').addEventListener('click', () => vsShow(true));
 // 로고를 누르면 처음 게임 화면으로 (대결방 대기실이면 방에서 나감, 대결 중이면 확인 후 나감)
@@ -1618,6 +1724,8 @@ $('homeLink').addEventListener('click', e => {
 });
 $('strict').addEventListener('change', e => { prefs.strict = e.target.checked; prefs.strictTouched = true; save('moa-prefs', prefs); });
 $('hard').addEventListener('change', e => { prefs.hard = e.target.checked; save('moa-prefs', prefs); toast(prefs.hard ? '다음 판부터 어려운 단어도 나와요' : '다음 판부터 쉬운 단어만 나와요'); render(); });
+$('cbMode').checked = !!prefs.cb;
+$('cbMode').addEventListener('change', e => { prefs.cb = e.target.checked; save('moa-prefs', prefs); document.documentElement.classList.toggle('cb', prefs.cb); render(); });
 $('newgame').addEventListener('click', e => { newInf(); e.currentTarget.blur(); });
 $('helpBtn').addEventListener('click', () => openModal('mHelp'));
 $('statsBtn').addEventListener('click', () => openModal('mStats'));
@@ -1630,5 +1738,9 @@ if (/room=[A-Za-z0-9]{4}/.test(location.hash)) { vsShow(true); const f = $('vsNa
 else try { if (!localStorage.getItem('moa-seen')) { localStorage.setItem('moa-seen', '1'); openModal('mHelp'); } } catch (e) {}
 // 이미 열린 페이지에서 초대 링크 주소만 바뀌어도 대결방 화면을 띄움
 window.addEventListener('hashchange', () => { if (!VS && /room=[A-Za-z0-9]{4}/.test(location.hash)) vsShow(true); });
+// 오프라인에서도 열리게 서비스 워커 등록 (https 실제 사이트에서만)
+if ('serviceWorker' in navigator && location.protocol === 'https:' && /moasseugi\.com$/.test(location.hostname)) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+}
 })();
 </script>
