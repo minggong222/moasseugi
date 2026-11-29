@@ -388,7 +388,7 @@ body.vs-spec main { order: 2; }
     <h3>모드</h3>
     <p><b>오늘의 문제</b>는 모두에게 같은 단어가 나오고 자정(한국 시간)에 바뀌어요. 다 풀면 결과를 공유해서 친구와 겨뤄 보세요. <b>무한 연습</b>은 원할 때마다 새 단어가 나와요. 위의 <b>대결</b>을 누르면 친구와 방을 만들어 같은 문제를 동시에 풀 수 있어요. 적은 횟수로 맞힌 사람이 이기고, 같으면 먼저 맞힌 사람이 이겨요. 놓친 날의 문제는 <b>기록 → 지난 문제</b>에서 풀 수 있어요. 대결 화면의 <b>빠른 대결</b>을 누르면 모르는 사람과 1:1로 바로 붙을 수 있어요.</p>
     <h3>설정</h3>
-    <label class="toggle" style="margin-bottom:6px"><input type="checkbox" id="hmMode"> 하드 모드 · 맞힌 칸은 고정, 찾은 자모는 꼭 넣어야 해요 (보드 1개일 때)</label><br>
+    <label class="toggle" style="margin-bottom:6px"><input type="checkbox" id="hmMode"> 하드 모드 · 맞힌 칸은 고정, 찾은 자모는 꼭 넣어야 해요 (보드 1개일 때 · 대결은 방장이 정해요)</label><br>
     <label class="toggle"><input type="checkbox" id="cbMode"> 색약 모드 · 초록/노랑 대신 주황/파랑으로 보여요</label>
     <p class="small">컴퓨터 자판은 한/영 상관없이 두벌식 자리로 입력돼요. Shift+ㄱ은 ㄱㄱ, ㅐ 자리는 ㅏㅣ로 들어가요.</p>
     <p class="small">"사전 단어만"을 끄면 한글로 조합되기만 하면 어떤 추측이든 받아요. 사전 단어 목록 일부는 <a href="https://github.com/spellcheck-ko/hunspell-dict-ko" target="_blank" rel="noopener">hunspell-dict-ko</a>(GPL-3.0, 국립국어원 사전 데이터 포함)에서 가져왔어요. 뜻풀이 링크는 국립국어원 표준국어대사전으로 연결돼요. 방문 통계는 쿠키 없이 GoatCounter로 집계해요.</p>
@@ -1346,7 +1346,7 @@ function vsHost() { return vsActive()[0] || null; }
 function vsIsHost() { const h = vsHost(); return !!h && h.id === myId; }
 function vsName(id) { const p = vsPlayers().find(x => x.id === id); return p ? p.name : (VS && VS.names[id]) || '나간 사람'; }
 function vsMsg(t) { const el = $('vsMsg'); if (el) el.textContent = t; else toast(t); }
-function vsTrack() { if (VS && VS.joined) VS.ch.track({ id: myId, name: VS.name, at: VS.at, phase: VS.phase, round: VS.round, n: VS.n }).catch(() => {}); }
+function vsTrack() { if (VS && VS.joined) VS.ch.track({ id: myId, name: VS.name, at: VS.at, phase: VS.phase, round: VS.round, n: VS.n, hm: !!VS.hm }).catch(() => {}); }
 function newCode() { let c = ''; for (let i = 0; i < 4; i++) c += CODE_CH[Math.floor(Math.random() * CODE_CH.length)]; return c; }
 
 // auto: 빠른 대결로 짝지어진 방이면 { ids } — 모두 들어오면 방장이 자동으로 시작
@@ -1360,7 +1360,7 @@ async function vsJoin(code, name, created, auto) {
   try { sb = await loadSb(); } catch (e) { return vsMsg('대결 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요'); }
   if (VS) vsLeave(true);
   const ch = sb.channel('moa:' + code, { config: { presence: { key: myId }, broadcast: { self: false } } });
-  VS = { ch, code, name, at: Date.now(), phase: 'lobby', round: 0, n: auto ? 1 : created ? (vsPickN || prefs.n) : prefs.n, roundIds: [], progress: {}, results: {}, names: {}, startT: 0, joined: false, waitNext: false, answers: [], auto: auto || null };
+  VS = { ch, code, name, at: Date.now(), phase: 'lobby', round: 0, n: auto ? 1 : created ? (vsPickN || prefs.n) : prefs.n, roundIds: [], progress: {}, results: {}, names: {}, startT: 0, joined: false, waitNext: false, answers: [], auto: auto || null, hm: false, lastHm: false };
   ch.on('presence', { event: 'sync' }, () => { if (VS && VS.ch === ch) vsOnSync(); });
   ch.on('broadcast', { event: 'start' }, ({ payload }) => { if (VS && VS.ch === ch) vsOnStart(payload); });
   ch.on('broadcast', { event: 'prog' }, ({ payload }) => { if (VS && VS.ch === ch) vsOnProg(payload); });
@@ -1401,7 +1401,8 @@ function vsOnSync() {
   const h = vsHost();
   // 판이 진행 중인 방에 늦게 들어오면 다음 판까지 기다림
   if (h && h.id !== myId && VS.phase === 'lobby' && VS.round === 0 && (h.phase === 'play' || h.phase === 'count')) VS.waitNext = true;
-  if (h && h.n && h.id !== myId && VS.phase === 'lobby') VS.n = h.n;
+  // 방장이 아닌 사람은 대기실에서 방장이 고른 보드 수·하드 모드를 따라감
+  if (h && h.id !== myId && VS.phase === 'lobby') { if (h.n) VS.n = h.n; VS.hm = !!h.hm; }
   vsCheckAllDone(); renderSpec();
   // 빠른 대결: 짝지어진 사람이 모두 들어오면 방장이 바로 시작
   if (VS.auto && VS.round === 0 && VS.phase === 'lobby' && vsIsHost() && VS.auto.ids.every(id => ps.some(p => p.id === id))) {
@@ -1414,7 +1415,8 @@ function vsStart() {
   if (!VS || !vsIsHost()) return;
   const ps = vsActive();
   if (ps.length < 2) return vsMsg('2명 이상 모이면 시작할 수 있어요');
-  const p = { round: VS.round + 1, seed: Math.floor(Math.random() * 2147483647), n: VS.n, ids: ps.map(x => x.id) };
+  // 하드 모드는 방 설정: 방장이 켠 판은 모두 하드 모드 (보드 1개일 때만)
+  const p = { round: VS.round + 1, seed: Math.floor(Math.random() * 2147483647), n: VS.n, hm: !!VS.hm && VS.n === 1, ids: ps.map(x => x.id) };
   VS.ch.send({ type: 'broadcast', event: 'start', payload: p });
   vsOnStart(p);
   track(`vs-start-${p.n}-${ps.length}`, `대결 시작: 보드 ${p.n}개 ${ps.length}명`);
@@ -1424,11 +1426,11 @@ function vsOnStart(p) {
   VS.round = p.round;
   // 이번 판에 못 낀 사람은 대기실에서 관전
   if (!p.ids.includes(myId)) { VS.waitNext = true; VS.phase = 'lobby'; VS.n = p.n; VS.roundIds = p.ids; VS.progress = {}; VS.results = {}; VS.typing = {}; vsTrack(); vsRender(); return; }
-  VS.waitNext = false; VS.n = p.n; VS.roundIds = p.ids; VS.progress = {}; VS.results = {}; VS.typing = {}; VS.phase = 'count';
+  VS.waitNext = false; VS.n = p.n; VS.lastHm = !!p.hm; VS.roundIds = p.ids; VS.progress = {}; VS.results = {}; VS.typing = {}; VS.phase = 'count';
   p.ids.forEach(id => { VS.names[id] = vsName(id); });
   VS.answers = pickFrom(EASY, p.n, rng(p.seed));
   S = makeState('vs', p.n, VS.answers, []);
-  S.hm = !!prefs.hm && p.n === 1;
+  S.hm = !!p.hm && p.n === 1;  // 개인 설정이 아니라 방 설정을 따름
   revealRow = -1; busy = true; keyLag = false; clearTimeout(busyTimer);
   closeModals(); vsShow(false); render(); vsTrack();
   const round = p.round;
@@ -1530,7 +1532,7 @@ function vsShareText() {
   const rows = vsRanking();
   const me = rows.find(x => x.id === myId);
   const medal = r => (r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : `${r}.`);
-  const lines = [`모아쓰기 대결 · 보드 ${VS.n}개 · ${rows.length}명`];
+  const lines = [`모아쓰기 대결 · 보드 ${VS.n}개${VS.lastHm ? ' · 하드 모드' : ''} · ${rows.length}명`];
   if (me && me.r) lines.push(me.rank === 1 && me.r.won ? '🏆 내가 1등!' : `나는 ${me.rank}등`);
   lines.push('');
   rows.forEach(x => lines.push(`${x.r ? medal(x.rank) : '·'} ${x.name} ${!x.r ? (x.left ? '나감' : '못 끝냄') : x.r.won ? `${x.r.g}번 (${fmtMs(x.r.ms)})` : '실패'}`));
@@ -1591,6 +1593,13 @@ function vsOn() { return document.body.classList.contains('vs-on'); }
 const AV_COLORS = ['#1f8a6e', '#d39a17', '#d65a3a', '#4f7bd6', '#8a63d2', '#d1568a', '#2e9fb0', '#6b7a3a'];
 function avatar(p) { const c = AV_COLORS[hashStr(p.id) % AV_COLORS.length]; return `<span class="av" style="background:${c}" aria-hidden="true">${esc([...p.name][0] || '?')}</span>`; }
 function boardSeg(attr, cur) { return `<div class="seg" role="group" aria-label="보드 수">${[1, 2, 3, 4].map(k => `<button type="button" ${attr}="${k}" aria-pressed="${k === cur}">${k}개</button>`).join('')}</div>`; }
+// 방장용 하드 모드 스위치: 켜면 그 판은 모두 하드 모드. 보드 1개일 때만 켤 수 있음
+function hmRow() {
+  const on = !!VS.hm && VS.n === 1;
+  return `<div class="row2"><span class="vp-label">하드 모드 <span style="font-weight:400">· 모두 같은 규칙</span></span>
+    ${VS.n === 1 ? `<div class="seg" role="group" aria-label="하드 모드"><button type="button" data-vshm="0" aria-pressed="${!on}">끄기</button><button type="button" data-vshm="1" aria-pressed="${on}">켜기</button></div>`
+      : '<span class="small">보드 1개일 때만 켤 수 있어요</span>'}</div>`;
+}
 let vsPickN = 0;  // 방 만들기 전에 고른 보드 수
 function vsRender() {
   const pg = $('vsPage');
@@ -1635,7 +1644,7 @@ function vsRender() {
     const tied = win && rows.filter(x => x.rank === 1).length > 1;
     const res = x => !x.r ? (x.left ? '나감' : '못 끝냄') : x.r.won ? `<b>${x.r.g}번</b> · ${fmtMs(x.r.ms)}` : `실패${VS.n > 1 ? ` · 보드 ${x.r.sc}/${VS.n}` : ''} · ${fmtMs(x.r.ms)}`;
     pg.innerHTML = `${back('방 나가기')}
-      <p class="vp-eyebrow">${VS.round}번째 판 결과 · 방 ${VS.code}</p>
+      <p class="vp-eyebrow">${VS.round}번째 판 결과${VS.lastHm ? ' · 하드 모드' : ''} · 방 ${VS.code}</p>
       <div class="vp-win">
         <div class="crown" aria-hidden="true">${win ? '🏆' : '🤝'}</div>
         <strong>${win ? (tied ? '공동 1등!' : `${esc(top.name)} 승리!`) : '아무도 못 맞혔어요'}</strong>
@@ -1647,7 +1656,7 @@ function vsRender() {
       <div class="vp-foot"><button type="button" class="ghost" data-vs="shareres">결과 공유</button></div>
       <div class="vp-foot">${rxButtons()}</div>
       <div class="vp-panel">
-        ${host ? `<div class="row2"><span class="vp-label">다음 판 보드 수</span>${boardSeg('data-vsn', VS.n)}</div>
+        ${host ? `<div class="row2"><span class="vp-label">다음 판 보드 수</span>${boardSeg('data-vsn', VS.n)}</div>${hmRow()}
           <button type="button" class="btn wide" data-vs="start">한 판 더</button>`
           : `<p class="vp-wait">방장(${esc(hostP ? hostP.name : '')})이 다음 판을 시작하면 바로 시작돼요</p>`}
       </div>
@@ -1669,10 +1678,10 @@ function vsRender() {
     <div class="vp-panel">
       ${playing ? `<p class="vp-wait">판이 진행 중이에요</p><button type="button" class="btn wide" data-vs="back">게임으로 돌아가기</button>`
         : VS.waitNext ? '<p class="vp-wait">지금 판이 진행 중이에요. 다음 판부터 함께해요</p><div class="spec-host" id="specRoom"></div>'
-        : host ? `<div class="row2"><span class="vp-label">보드 수</span>${boardSeg('data-vsn', VS.n)}</div>
+        : host ? `<div class="row2"><span class="vp-label">보드 수</span>${boardSeg('data-vsn', VS.n)}</div>${hmRow()}
           <button type="button" class="btn wide" data-vs="start"${ps.length < 2 ? ' aria-describedby="vsMsg"' : ''}>시작</button>
           ${ps.length < 2 ? '<p class="vp-wait">친구가 들어오면 시작할 수 있어요</p>' : ''}`
-        : `<p class="vp-wait">방장(${esc(hostP ? hostP.name : '')})이 시작하기를 기다리고 있어요 · 보드 ${VS.n}개</p>`}
+        : `<p class="vp-wait">방장(${esc(hostP ? hostP.name : '')})이 시작하기를 기다리고 있어요 · 보드 ${VS.n}개${VS.hm && VS.n === 1 ? ' · 하드 모드' : ''}</p>`}
     </div>
     <div class="vp-foot">${rxButtons()}</div>
     <p class="vp-wait" id="vsMsg"></p>`;
@@ -1781,7 +1790,9 @@ document.addEventListener('click', e => {
   const rx = e.target.closest('[data-rx]');
   if (rx) { sendRx(rx.dataset.rx); return; }
   const n = e.target.closest('[data-vsn]');
-  if (n && VS && vsIsHost()) { VS.n = +n.dataset.vsn; vsTrack(); vsRender(); return; }
+  if (n && VS && vsIsHost()) { VS.n = +n.dataset.vsn; if (VS.n !== 1) VS.hm = false; vsTrack(); vsRender(); return; }
+  const hmb = e.target.closest('[data-vshm]');
+  if (hmb && VS && vsIsHost() && VS.n === 1) { VS.hm = hmb.dataset.vshm === '1'; vsTrack(); vsRender(); return; }
   // 방 만들기 전 보드 수: 입력 중인 닉네임이 지워지지 않게 다시 그리지 않고 표시만 바꿈
   const pk = e.target.closest('[data-vspick]');
   if (pk) { vsPickN = +pk.dataset.vspick; pk.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === pk))); return; }
@@ -1854,7 +1865,8 @@ $('hmMode').checked = !!prefs.hm;
 $('hmMode').addEventListener('change', e => {
   prefs.hm = e.target.checked; save('moa-prefs', prefs);
   // 아직 한 줄도 안 쳤으면 바로 적용, 아니면 다음 판부터
-  if (S && !S.over && S.guesses.length === 0) { S.hm = prefs.hm && S.n === 1; render(); toast(prefs.hm ? (S.n === 1 ? '하드 모드를 켰어요' : '하드 모드는 보드 1개일 때만 적용돼요') : '하드 모드를 껐어요'); }
+  if (S && S.mode === 'vs') toast('대결의 하드 모드는 방장이 정해요. 혼자 할 때 적용돼요');
+  else if (S && !S.over && S.guesses.length === 0) { S.hm = prefs.hm && S.n === 1; render(); toast(prefs.hm ? (S.n === 1 ? '하드 모드를 켰어요' : '하드 모드는 보드 1개일 때만 적용돼요') : '하드 모드를 껐어요'); }
   else toast(prefs.hm ? '다음 판부터 하드 모드가 적용돼요' : '다음 판부터 하드 모드가 꺼져요');
 });
 $('cbMode').checked = !!prefs.cb;
