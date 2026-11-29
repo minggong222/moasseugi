@@ -202,16 +202,6 @@ main { flex: 1; display: flex; justify-content: center; align-items: flex-start;
 .small { font-size: 0.8rem; color: var(--muted); }
 .links a { color: var(--muted); text-underline-offset: 2px; }
 /* 대결 모드: 대기실 모달, 상대 진행 표시 */
-.vsrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
-.fld { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); margin: 12px 0 4px; }
-.sheet input[type="text"] { font: 500 1rem var(--font-body); padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); min-width: 0; }
-#vsCode { width: 7.5em; text-transform: uppercase; letter-spacing: 0.2em; }
-.vscode { font-family: var(--font-display); font-weight: 400; color: var(--grid); letter-spacing: 0.12em; }
-.vsplayers, .vsrank { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
-.vsplayers li, .vsrank li { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 0.92rem; }
-.vsrank .rk { font-family: var(--font-display); width: 1.6em; text-align: center; }
-.vsrank .rs { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.85rem; text-align: right; }
-.vsrank li.first { border-color: var(--hit); }
 .badge { font-size: 0.7rem; padding: 1px 7px; border-radius: 999px; background: var(--key); color: var(--muted); white-space: nowrap; }
 .badge.me { background: var(--grid); color: #fff; }
 .opps { display: flex; flex-wrap: wrap; gap: 6px 8px; padding-bottom: 6px; }
@@ -221,6 +211,60 @@ main { flex: 1; display: flex; justify-content: center; align-items: flex-start;
 .opp.done { border-color: var(--hit); }
 .opp.fail { border-color: var(--grid); }
 .opp.left { opacity: 0.5; }
+/* 대결방 화면: 게임 화면 자리를 통째로 씀 */
+#vsPage { display: none; }
+body.vs-on #vsPage { display: block; }
+body.vs-on .bar, body.vs-on .status, body.vs-on .result, body.vs-on .opps, body.vs-on main, body.vs-on .kb { display: none !important; }
+.vp { width: 100%; max-width: 680px; margin: 0 auto; padding: 4px 0 48px; }
+.vp-back { background: none; border: 0; color: var(--muted); font: 500 0.88rem var(--font-body); cursor: pointer; padding: 6px 0; }
+.vp-back:hover { color: var(--ink); }
+.vp-eyebrow { font-size: 0.8rem; font-weight: 700; color: var(--grid); letter-spacing: 0.06em; margin: 14px 0 0; }
+.vp-title { font-family: var(--font-display); font-weight: 400; font-size: 2rem; line-height: 1.2; margin: 4px 0 6px; }
+.vp-lead { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; line-height: 1.65; }
+.vp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.vp-card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.vp-card h3 { margin: 0; font-size: 1.1rem; }
+.vp-card p { margin: 0; font-size: 0.85rem; color: var(--muted); line-height: 1.55; }
+.vp-card .grow { flex: 1; }
+.vp input[type="text"] { font: 500 1.05rem var(--font-body); padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); width: 100%; }
+.vp #vsCode { text-transform: uppercase; letter-spacing: 0.45em; font-family: var(--font-display); font-size: 1.6rem; text-align: center; padding: 8px 12px; }
+.vp .btn { padding: 12px 16px; font-size: 1rem; border-radius: 10px; }
+.vp .btn.wide { width: 100%; }
+.vp-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; }
+.vp-codebox { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 4px 0 6px; }
+.vp-code { display: flex; gap: 6px; }
+.vp-code span { width: 50px; height: 58px; display: grid; place-items: center; font-family: var(--font-display); font-size: 1.9rem; border: 2px solid var(--grid); border-radius: 6px; background: var(--bg); }
+.vp-codebox .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.vp-sec { display: flex; align-items: baseline; justify-content: space-between; margin: 22px 0 8px; }
+.vp-sec h3 { margin: 0; font-size: 1rem; }
+.vp-sec span { font-size: 0.82rem; color: var(--muted); }
+.vp-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.vp-p { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); min-width: 0; min-height: 58px; }
+.vp-p.me { border-color: var(--grid); }
+.vp-p.empty { border-style: dashed; background: transparent; color: var(--muted); font-size: 0.82rem; justify-content: center; }
+.av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 1rem; flex-shrink: 0; }
+.vp-p .who { min-width: 0; }
+.vp-p .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vp-p .bd { display: flex; gap: 4px; margin-top: 3px; }
+.vp-panel { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-top: 18px; display: grid; gap: 12px; }
+.vp-panel .row2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.vp-wait { text-align: center; color: var(--muted); font-size: 0.95rem; padding: 6px 0; }
+.vp-foot { display: flex; justify-content: center; margin-top: 18px; }
+.vp-win { text-align: center; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 22px 18px 18px; margin: 6px 0 14px; }
+.vp-win .crown { font-size: 2rem; line-height: 1; }
+.vp-win strong { display: block; font-family: var(--font-display); font-weight: 400; font-size: 1.7rem; margin: 6px 0 4px; }
+.vp-win span { color: var(--muted); font-size: 0.9rem; }
+.vp-rank { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.vp-rank li { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.vp-rank li.me { border-color: var(--grid); }
+.vp-rank .rk { font-family: var(--font-display); font-size: 1.3rem; width: 1.5em; text-align: center; color: var(--muted); }
+.vp-rank li.r1 .rk { color: var(--near); }
+.vp-rank .nm { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vp-rank .rs { margin-left: auto; text-align: right; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vp-rank .rs b { color: var(--ink); }
+.vp-ans { font-size: 0.9rem; color: var(--muted); margin: 12px 0 0; text-align: center; }
+.vp-ans b { color: var(--ink); letter-spacing: 0.06em; }
+@media (max-width: 480px) { .vp-title { font-size: 1.7rem; } .vp-code span { width: 44px; height: 52px; font-size: 1.6rem; } .vp-codebox .acts { margin-left: 0; width: 100%; } .vp-codebox .acts .ghost { flex: 1; } }
 .mini { display: inline-grid; grid-template-columns: repeat(6, 6px); gap: 1px; }
 .mini i { width: 6px; height: 6px; border-radius: 1px; background: var(--key); }
 .mini i.g { background: var(--hit); } .mini i.y { background: var(--near); } .mini i.b { background: var(--miss); }
@@ -264,6 +308,7 @@ main { flex: 1; display: flex; justify-content: center; align-items: flex-start;
   <div class="opps" id="opps" hidden></div>
   <div class="result" id="result" hidden></div>
 </div>
+<section class="vp" id="vsPage" aria-label="친구와 대결"></section>
 <main><div class="boards" id="boards"></div></main>
 <div class="kb" id="kb"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -302,12 +347,6 @@ main { flex: 1; display: flex; justify-content: center; align-items: flex-start;
   </div>
 </div>
 
-<div class="modal" id="mVs" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-label="친구와 대결">
-    <button type="button" class="x" data-close aria-label="닫기">×</button>
-    <div id="vsBody"></div>
-  </div>
-</div>
 
 <div class="modal" id="mShare" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
@@ -1195,7 +1234,7 @@ async function vsJoin(code, name, created) {
   try { sb = await loadSb(); } catch (e) { return vsMsg('대결 서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요'); }
   if (VS) vsLeave(true);
   const ch = sb.channel('moa:' + code, { config: { presence: { key: myId }, broadcast: { self: false } } });
-  VS = { ch, code, name, at: Date.now(), phase: 'lobby', round: 0, n: prefs.n, roundIds: [], progress: {}, results: {}, names: {}, startT: 0, joined: false, waitNext: false, answers: [] };
+  VS = { ch, code, name, at: Date.now(), phase: 'lobby', round: 0, n: created ? (vsPickN || prefs.n) : prefs.n, roundIds: [], progress: {}, results: {}, names: {}, startT: 0, joined: false, waitNext: false, answers: [] };
   ch.on('presence', { event: 'sync' }, () => { if (VS && VS.ch === ch) vsOnSync(); });
   ch.on('broadcast', { event: 'start' }, ({ payload }) => { if (VS && VS.ch === ch) vsOnStart(payload); });
   ch.on('broadcast', { event: 'prog' }, ({ payload }) => { if (VS && VS.ch === ch) vsOnProg(payload); });
@@ -1222,7 +1261,7 @@ function vsLeave(silent) {
   try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   if (S && S.mode === 'vs') start();
   renderOpps();
-  if (!silent) { vsRender(); toast('대결방에서 나왔어요'); }
+  if (!silent) { vsShow(false); toast('대결방에서 나왔어요'); }
 }
 function vsOnSync() {
   const ps = vsPlayers();
@@ -1254,7 +1293,7 @@ function vsOnStart(p) {
   VS.answers = pickFrom(EASY, p.n, rng(p.seed));
   S = makeState('vs', p.n, VS.answers, []);
   revealRow = -1; busy = true; keyLag = false; clearTimeout(busyTimer);
-  closeModals(); render(); vsTrack();
+  closeModals(); vsShow(false); render(); vsTrack();
   const round = p.round;
   let c = 3; toast(String(c));
   const tick = setInterval(() => {
@@ -1294,7 +1333,7 @@ function vsFinishRound() {
   if (!VS || VS.phase === 'done' || !VS.roundIds.length) return;
   VS.phase = 'done'; vsTrack();
   renderOpps();
-  setTimeout(() => { if (VS && VS.phase === 'done') { vsRender(); openModal('mVs'); } }, S.over ? FLIP_MS + 600 : 0);
+  setTimeout(() => { if (VS && VS.phase === 'done') vsShow(true); }, S.over ? FLIP_MS + 600 : 0);
 }
 function vsForce() {
   if (!VS || !vsIsHost()) return;
@@ -1311,47 +1350,95 @@ function vsRanking() {
   rows.forEach((x, i) => { const p = rows[i - 1]; x.rank = p && p.k.join() === x.k.join() ? p.rank : i + 1; });
   return rows;
 }
+// 대결방 화면 켜고 끄기 (게임 화면 대신 보여 줌)
+function vsShow(on) {
+  document.body.classList.toggle('vs-on', on);
+  if (on) { closeModals(); vsRender(); window.scrollTo(0, 0); }
+  else if (S) layoutBoards();
+}
+function vsOn() { return document.body.classList.contains('vs-on'); }
+const AV_COLORS = ['#1f8a6e', '#d39a17', '#d65a3a', '#4f7bd6', '#8a63d2', '#d1568a', '#2e9fb0', '#6b7a3a'];
+function avatar(p) { const c = AV_COLORS[hashStr(p.id) % AV_COLORS.length]; return `<span class="av" style="background:${c}" aria-hidden="true">${esc([...p.name][0] || '?')}</span>`; }
+function boardSeg(attr, cur) { return `<div class="seg" role="group" aria-label="보드 수">${[1, 2, 3, 4].map(k => `<button type="button" ${attr}="${k}" aria-pressed="${k === cur}">${k}개</button>`).join('')}</div>`; }
+let vsPickN = 0;  // 방 만들기 전에 고른 보드 수
 function vsRender() {
-  const body = $('vsBody');
-  if (!body) return;
+  const pg = $('vsPage');
+  if (!pg || !vsOn()) return;
+  const back = label => `<button type="button" class="vp-back" data-vs="${VS ? 'leave' : 'close'}">← ${label}</button>`;
   if (!VS) {
     const nick = load('moa-nick', '');
     const code = ((location.hash.match(/room=([A-Za-z0-9]{4})/) || [])[1] || '').toUpperCase();
-    body.innerHTML = `<h2>친구와 대결</h2>
-      <p class="small">같은 문제를 동시에 풀어요. <b>적은 횟수로 다 맞힌 사람</b>이 이기고, 횟수가 같으면 먼저 맞힌 사람이 이겨요. 최대 ${VS_MAX}명.</p>
-      <label class="fld">닉네임<input type="text" id="vsName" maxlength="10" autocomplete="off" value="${esc(nick)}" placeholder="10자까지"></label>
-      <div class="vsrow"><button type="button" class="btn" data-vs="create">방 만들기</button></div>
-      <h3>초대받은 방에 들어가기</h3>
-      <div class="vsrow"><input type="text" id="vsCode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="코드" value="${esc(code)}"><button type="button" class="btn alt" data-vs="join">입장</button></div>
-      <p class="small" id="vsMsg"></p>`;
+    if (!vsPickN) vsPickN = prefs.n;
+    pg.innerHTML = `${back('혼자 하기로 돌아가기')}
+      <p class="vp-eyebrow">실시간 대결</p>
+      <h2 class="vp-title">친구와 같은 문제, 누가 먼저?</h2>
+      <p class="vp-lead">방을 만들고 친구를 불러 같은 단어를 동시에 풀어요. <b>적은 횟수로 다 맞힌 사람</b>이 이기고, 횟수가 같으면 먼저 맞힌 사람이 이겨요. 최대 ${VS_MAX}명까지.</p>
+      <label class="vp-label" for="vsName">내 닉네임</label>
+      <input type="text" id="vsName" maxlength="10" autocomplete="off" value="${esc(nick)}" placeholder="10자까지 · 비우면 임의의 이름" style="margin:6px 0 16px">
+      <div class="vp-cards">
+        <div class="vp-card">
+          <h3>방 만들기</h3>
+          <p class="grow">내가 방장이 돼요. 코드를 친구에게 보내고, 모이면 시작해요.</p>
+          <span class="vp-label">보드 수</span>${boardSeg('data-vspick', vsPickN)}
+          <button type="button" class="btn wide" data-vs="create">방 만들기</button>
+        </div>
+        <div class="vp-card">
+          <h3>코드로 들어가기</h3>
+          <p class="grow">친구에게 받은 4자리 코드를 입력하세요. 초대 링크로 들어오면 미리 채워져 있어요.</p>
+          <input type="text" id="vsCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" value="${esc(code)}" aria-label="방 코드">
+          <button type="button" class="btn alt wide" data-vs="join">입장</button>
+        </div>
+      </div>
+      <p class="vp-wait" id="vsMsg"></p>`;
     return;
   }
-  if (!VS.joined) { body.innerHTML = '<h2>친구와 대결</h2><p class="small" id="vsMsg">연결하는 중…</p>'; return; }
-  const ps = vsActive(), host = vsIsHost();
+  if (!VS.joined) { pg.innerHTML = `${back('나가기')}<p class="vp-eyebrow">실시간 대결</p><h2 class="vp-title">방 ${esc(VS.code)}</h2><p class="vp-wait" id="vsMsg">연결하는 중…</p>`; return; }
+  const ps = vsActive(), host = vsIsHost(), hostP = vsHost();
+  const codeTiles = `<div class="vp-code" aria-label="방 코드 ${VS.code}">${[...VS.code].map(c => `<span>${c}</span>`).join('')}</div>`;
   if (VS.phase === 'done') {
     const rows = vsRanking();
-    body.innerHTML = `<h2>결과 <span class="vscode">${VS.code}</span></h2>
-      <ol class="vsrank">${rows.map(x => `<li class="${x.rank === 1 && x.r && x.r.won ? 'first' : ''}"><span class="rk">${x.r ? x.rank : '-'}</span><span>${esc(x.name)}</span>${x.id === myId ? '<span class="badge me">나</span>' : ''}
-        <span class="rs">${!x.r ? (x.left ? '나감' : '못 끝냄') : x.r.won ? `${x.r.g}번 · ${fmtMs(x.r.ms)}` : `실패${VS.n > 1 ? ` · 보드 ${x.r.sc}/${VS.n}` : ''} · ${fmtMs(x.r.ms)}`}</span></li>`).join('')}</ol>
-      <p class="small">정답 ${VS.answers.map(a => `<b>${a.w}</b>`).join(' · ')}</p>
-      ${host ? `<h3>보드 수</h3><div class="seg" role="group" aria-label="대결 보드 수">${[1, 2, 3, 4].map(k => `<button type="button" data-vsn="${k}" aria-pressed="${k === VS.n}">${k}개</button>`).join('')}</div>
-        <div class="vsrow"><button type="button" class="btn" data-vs="start">한 판 더</button></div>` : '<p class="small">방장이 다음 판을 시작하면 바로 시작돼요.</p>'}
-      <div class="vsrow"><button type="button" class="ghost" data-vs="leave">방 나가기</button></div>
-      <p class="small" id="vsMsg"></p>`;
+    const top = rows[0];
+    const win = top && top.r && top.r.won;
+    const tied = win && rows.filter(x => x.rank === 1).length > 1;
+    const res = x => !x.r ? (x.left ? '나감' : '못 끝냄') : x.r.won ? `<b>${x.r.g}번</b> · ${fmtMs(x.r.ms)}` : `실패${VS.n > 1 ? ` · 보드 ${x.r.sc}/${VS.n}` : ''} · ${fmtMs(x.r.ms)}`;
+    pg.innerHTML = `${back('방 나가기')}
+      <p class="vp-eyebrow">${VS.round}번째 판 결과 · 방 ${VS.code}</p>
+      <div class="vp-win">
+        <div class="crown" aria-hidden="true">${win ? '🏆' : '🤝'}</div>
+        <strong>${win ? (tied ? '공동 1등!' : `${esc(top.name)} 승리!`) : '아무도 못 맞혔어요'}</strong>
+        <span>${win ? `${top.r.g}번 만에 ${VS.n > 1 ? `보드 ${VS.n}개를 ` : ''}다 맞혔어요` : '다음 판에 다시 도전해 보세요'}</span>
+      </div>
+      <ol class="vp-rank">${rows.map(x => `<li class="${x.rank === 1 && x.r ? 'r1' : ''}${x.id === myId ? ' me' : ''}"><span class="rk">${x.r ? x.rank : '-'}</span>${avatar(x)}<span class="nm">${esc(x.name)}</span>${x.id === myId ? '<span class="badge me">나</span>' : ''}<span class="rs">${res(x)}</span></li>`).join('')}</ol>
+      <p class="vp-ans">정답 ${VS.answers.map(a => `<b>${a.w}</b>`).join(' · ')}</p>
+      <div class="vp-panel">
+        ${host ? `<div class="row2"><span class="vp-label">다음 판 보드 수</span>${boardSeg('data-vsn', VS.n)}</div>
+          <button type="button" class="btn wide" data-vs="start">한 판 더</button>`
+          : `<p class="vp-wait">방장(${esc(hostP ? hostP.name : '')})이 다음 판을 시작하면 바로 시작돼요</p>`}
+      </div>
+      <p class="vp-wait" id="vsMsg"></p>`;
     return;
   }
   const playing = VS.phase === 'play' || VS.phase === 'count';
-  body.innerHTML = `<h2>대결방 <span class="vscode">${VS.code}</span></h2>
-    <div class="vsrow"><button type="button" class="ghost" data-vs="copy">초대 링크 복사</button><span class="small">친구에게 코드 <b>${VS.code}</b>를 알려 줘도 돼요</span></div>
-    <h3>참가자 ${ps.length}/${VS_MAX}</h3>
-    <ul class="vsplayers">${ps.map((p, i) => `<li><span>${esc(p.name)}</span>${i === 0 ? '<span class="badge">방장</span>' : ''}${p.id === myId ? '<span class="badge me">나</span>' : ''}</li>`).join('')}</ul>
-    ${playing ? '<p class="small">판이 진행 중이에요. 창을 닫고 계속 풀어 주세요.</p>'
-      : VS.waitNext ? '<p class="small">지금 판이 진행 중이에요. 다음 판부터 함께해요.</p>'
-      : host ? `<h3>보드 수</h3><div class="seg" role="group" aria-label="대결 보드 수">${[1, 2, 3, 4].map(k => `<button type="button" data-vsn="${k}" aria-pressed="${k === VS.n}">${k}개</button>`).join('')}</div>
-        <div class="vsrow"><button type="button" class="btn" data-vs="start">시작</button><span class="small">${ps.length < 2 ? '친구가 들어오면 시작할 수 있어요' : ''}</span></div>`
-      : `<p class="small">방장이 시작하기를 기다리고 있어요 · 보드 ${VS.n}개</p>`}
-    <div class="vsrow"><button type="button" class="ghost" data-vs="leave">방 나가기</button></div>
-    <p class="small" id="vsMsg"></p>`;
+  const slots = ps.map((p, i) => `<div class="vp-p${p.id === myId ? ' me' : ''}">${avatar(p)}<div class="who"><div class="nm">${esc(p.name)}</div><div class="bd">${i === 0 ? '<span class="badge">방장</span>' : ''}${p.id === myId ? '<span class="badge me">나</span>' : ''}</div></div></div>`).join('')
+    + Array.from({ length: Math.max(0, Math.min(VS_MAX, Math.max(4, ps.length + 1)) - ps.length) }, () => '<div class="vp-p empty">빈 자리</div>').join('');
+  pg.innerHTML = `${back('방 나가기')}
+    <p class="vp-eyebrow">실시간 대결</p>
+    <h2 class="vp-title">대결방</h2>
+    <div class="vp-codebox">
+      <div><div class="vp-label">방 코드</div>${codeTiles}</div>
+      <div class="acts"><button type="button" class="ghost" data-vs="copy">초대 링크 복사</button>${isTouchDevice() && typeof navigator.share === 'function' ? '<button type="button" class="ghost" data-vs="sharelink">공유</button>' : ''}</div>
+    </div>
+    <div class="vp-sec"><h3>참가자</h3><span>${ps.length} / ${VS_MAX}명</span></div>
+    <div class="vp-players">${slots}</div>
+    <div class="vp-panel">
+      ${playing ? `<p class="vp-wait">판이 진행 중이에요</p><button type="button" class="btn wide" data-vs="back">게임으로 돌아가기</button>`
+        : VS.waitNext ? '<p class="vp-wait">지금 판이 진행 중이에요. 다음 판부터 함께해요</p>'
+        : host ? `<div class="row2"><span class="vp-label">보드 수</span>${boardSeg('data-vsn', VS.n)}</div>
+          <button type="button" class="btn wide" data-vs="start"${ps.length < 2 ? ' aria-describedby="vsMsg"' : ''}>시작</button>
+          ${ps.length < 2 ? '<p class="vp-wait">친구가 들어오면 시작할 수 있어요</p>' : ''}`
+        : `<p class="vp-wait">방장(${esc(hostP ? hostP.name : '')})이 시작하기를 기다리고 있어요 · 보드 ${VS.n}개</p>`}
+    </div>
+    <p class="vp-wait" id="vsMsg"></p>`;
 }
 // 대결 중 화면: 상대들의 진행 상황(마지막 추측 색칸, 횟수)과 내 결과 패널의 대기 안내
 function renderOpps() {
@@ -1377,6 +1464,9 @@ function renderOpps() {
 document.addEventListener('click', e => {
   const n = e.target.closest('[data-vsn]');
   if (n && VS && vsIsHost()) { VS.n = +n.dataset.vsn; vsTrack(); vsRender(); return; }
+  // 방 만들기 전 보드 수: 입력 중인 닉네임이 지워지지 않게 다시 그리지 않고 표시만 바꿈
+  const pk = e.target.closest('[data-vspick]');
+  if (pk) { vsPickN = +pk.dataset.vspick; pk.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === pk))); return; }
   const b = e.target.closest('[data-vs]');
   if (!b) return;
   const a = b.dataset.vs;
@@ -1385,7 +1475,10 @@ document.addEventListener('click', e => {
   else if (a === 'leave') vsLeave();
   else if (a === 'start') vsStart();
   else if (a === 'force') vsForce();
-  else if (a === 'open') { vsRender(); openModal('mVs'); }
+  else if (a === 'open') vsShow(true);
+  else if (a === 'back') vsShow(false);
+  else if (a === 'close') { vsShow(false); try { history.replaceState(null, '', location.pathname + location.search); } catch (e2) {} }
+  else if (a === 'sharelink' && VS) { const url = `${location.origin}${location.pathname}#room=${VS.code}`; try { navigator.share({ text: `모아쓰기 대결방에 들어와! 코드 ${VS.code}`, url }).catch(() => {}); } catch (e2) {} }
   else if (a === 'copy' && VS) {
     const url = `${location.origin}${location.pathname}#room=${VS.code}`;
     const t = `모아쓰기 대결방에 들어와! 코드 ${VS.code}\n${url}`;
@@ -1406,6 +1499,7 @@ const CODEMAP = { KeyQ:'ㅂ',KeyW:'ㅈ',KeyE:'ㄷ',KeyR:'ㄱ',KeyT:'ㅅ',KeyY:'�
 const SHIFTMAP = { KeyQ:'ㅂㅂ',KeyW:'ㅈㅈ',KeyE:'ㄷㄷ',KeyR:'ㄱㄱ',KeyT:'ㅅㅅ',KeyO:'ㅑㅣ',KeyP:'ㅕㅣ' };
 document.addEventListener('keydown', e => {
   if (anyModal()) { if (e.key === 'Escape') closeModals(); return; }
+  if (vsOn()) return;  // 대결방 화면에서는 게임 입력을 받지 않음
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
   if (e.key === 'Enter') { e.preventDefault(); submit(); return; }
@@ -1423,7 +1517,7 @@ function leaveVsFirst() {
 }
 document.querySelectorAll('.seg button[data-n]').forEach(b => b.addEventListener('click', () => { if (!leaveVsFirst()) return; prefs.n = +b.dataset.n; save('moa-prefs', prefs); start(); b.blur(); }));
 document.querySelectorAll('.seg button[data-mode]').forEach(b => b.addEventListener('click', () => { if (!leaveVsFirst()) return; prefs.mode = b.dataset.mode; save('moa-prefs', prefs); start(); b.blur(); }));
-$('vsBtn').addEventListener('click', () => { vsRender(); openModal('mVs'); });
+$('vsBtn').addEventListener('click', () => vsShow(true));
 $('strict').addEventListener('change', e => { prefs.strict = e.target.checked; prefs.strictTouched = true; save('moa-prefs', prefs); });
 $('hard').addEventListener('change', e => { prefs.hard = e.target.checked; save('moa-prefs', prefs); toast(prefs.hard ? '다음 판부터 어려운 단어도 나와요' : '다음 판부터 쉬운 단어만 나와요'); render(); });
 $('newgame').addEventListener('click', e => { newInf(); e.currentTarget.blur(); });
@@ -1434,7 +1528,9 @@ buildKeyboard();
 start();
 loadExtraDict();
 // 초대 링크(#room=CODE)로 들어오면 도움말 대신 대결 창을 띄움
-if (/room=[A-Za-z0-9]{4}/.test(location.hash)) { vsRender(); openModal('mVs'); const f = $('vsName'); if (f) f.focus(); }
+if (/room=[A-Za-z0-9]{4}/.test(location.hash)) { vsShow(true); const f = $('vsName'); if (f) f.focus(); }
 else try { if (!localStorage.getItem('moa-seen')) { localStorage.setItem('moa-seen', '1'); openModal('mHelp'); } } catch (e) {}
+// 이미 열린 페이지에서 초대 링크 주소만 바뀌어도 대결방 화면을 띄움
+window.addEventListener('hashchange', () => { if (!VS && /room=[A-Za-z0-9]{4}/.test(location.hash)) vsShow(true); });
 })();
 </script>
