@@ -102,7 +102,7 @@ function page({ title, desc, path, body, type = 'article', ld }) {
 <meta property="og:site_name" content="모아쓰기">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/og.png">
+<meta property="og:image" content="${SITE}/og.png?v=2">
 <link rel="canonical" href="${url}">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
